@@ -1,0 +1,96 @@
+{
+  "family_templates": {
+    "EPT_RC": [
+      0.2914025079628516,
+      0.0005232219230409188,
+      0.0005232219230409188,
+      0.0009460680661479842,
+      0.4606581165356789,
+      0.7912949442442629
+    ],
+    "BLOCKING": [
+      0.0,
+      0.03525205238097273,
+      0.03525205238097273,
+      0.06452326922873958,
+      0.044274293691334454,
+      0.0
+    ],
+    "REGULATION_ONLY": [
+      0.0,
+      0.07370027088594172,
+      0.07370027088594172,
+      0.1351934882847462,
+      0.09272546692266137,
+      0.0
+    ],
+    "INTEROCEPTIVE": [
+      0.30064411384828654,
+      0.0008824490223366573,
+      0.0,
+      0.0003361921896359657,
+      0.4604981546572153,
+      0.0
+    ],
+    "FREQ_ONLY": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "feature_labels": [
+    "c_rep",
+    "c_reg",
+    "c_world",
+    "c_src",
+    "c_micro",
+    "hysteresis"
+  ],
+  "N_FAM_adult_ba": 0.647,
+  "N_FAM_adult_recall": {
+    "EPT_RC": 0.51,
+    "BLOCKING": 0.625,
+    "REGULATION_ONLY": 0.795,
+    "INTEROCEPTIVE": 0.535,
+    "FREQ_ONLY": 0.77
+  },
+  "N_FAM_full_ba": 0.851,
+  "N_FAM_full_recall": {
+    "EPT_RC": 1.0,
+    "BLOCKING": 0.655,
+    "REGULATION_ONLY": 0.825,
+    "INTEROCEPTIVE": 1.0,
+    "FREQ_ONLY": 0.775
+  },
+  "N_FAM": true,
+  "N_OP_ba": 0.588,
+  "N_OP_recall": {
+    "c_rep": 0.98,
+    "c_reg": 0.5,
+    "c_world": 0.0,
+    "c_src": 0.465,
+    "c_micro": 0.995
+  },
+  "N_OP": false,
+  "N_OOD_ba": 0.99,
+  "N_OOD_train": [
+    "Reliable",
+    "Punishing"
+  ],
+  "N_OOD_test": [
+    "Unreliable_safe",
+    "Unpredictable"
+  ],
+  "N_OOD": true,
+  "thresholds": {
+    "N_FAM": 0.7,
+    "N_OP": 0.7,
+    "N_OOD": 0.6
+  },
+  "verdict": false,
+  "verdict_label": "FAIL (pre-registered conjunction) \u2014 2/3 subgates pass: N-FAM P, N-OP F, N-OOD P. N-OP operator recovery is the failing subgate (accessibility-gate compression, \u00a718).",
+  "subgates_passed": 2
+}

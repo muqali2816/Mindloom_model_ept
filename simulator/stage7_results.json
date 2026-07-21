@@ -1,0 +1,54 @@
+{
+  "scope": "v0.4 subset of frozen v0.3b behaviors; full simulator not in workspace",
+  "R_G06": {
+    "dsafe": 0.21413807907002758,
+    "dunsafe": -0.04980787906688661,
+    "v03b": "FAIL 0.011",
+    "passed": true,
+    "kind": "improvement (v0.3b FAIL now fixed)"
+  },
+  "R_G05": {
+    "defense_vs_T": [
+      0.038134230287725515,
+      0.02591768222803347,
+      0.017374250017280476,
+      0.01151678476597324,
+      0.008408891860283728
+    ],
+    "monotone": true,
+    "v03b": "PASS 0.993",
+    "passed": true
+  },
+  "R_N13": {
+    "frac_defense_inband": 0.6722222222222223,
+    "frac_seek_inband": 0.6666666666666666,
+    "n": 180,
+    "passed": true
+  },
+  "R_N15": {
+    "mseek_by_env": {
+      "Reliable": 0.7259383458282838,
+      "Unreliable_safe": 0.28634180063879405,
+      "Punishing": 0.07149401931566965,
+      "Unpredictable": 0.2624070575189012
+    },
+    "spread": 0.6544443265126141,
+    "v03b_analog": "G01 0.992",
+    "passed": true
+  },
+  "not_testable_here": [
+    "G00",
+    "G01-full",
+    "G03",
+    "G04-full",
+    "G07",
+    "G08",
+    "G09",
+    "G10",
+    "G11",
+    "G12",
+    "G13",
+    "G14"
+  ],
+  "verdict_subset": true
+}

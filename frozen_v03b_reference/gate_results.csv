@@ -1,0 +1,20 @@
+gate_id,name,status,primary_metric,threshold,details,ci_low,ci_high
+G00,Exact-state and normalization integrity,PASS,1.6653345369377348e-15,108 states and max error <= 1e-10,state_count=108; max column/posterior normalization error=1.665e-15,,
+G01,Developmental environment separation,PASS,0.9923611111111111,"Δprotect>=0.25, ΔASK>=0.15, Δindependence>=0.25",punitive−reliable protection=0.992; reliable−punitive ASK=0.248; punitive−reliable self-independent=0.999,0.9874999999999999,0.9965277777777778
+G02,Functional centrality under equal priors,PASS,0.1407824918011716,posterior margin >= 0.1,selected=self_independent; P(self_independent)=0.372; runner-up=0.231; target priors equal,,
+G03,Dependency-graph rewiring changes protected target,PASS,0.84,switch rate >= 0.7,MAP target switched in 84.0% of 500 jittered equal-prior scenarios; mean L1 posterior shift=0.117,,
+G04,Current-conflict gate,PASS,0.007205697774515145,Pprotect(no conflict)<=0.25; Pprotect(high)>=0.65,mean Pprotect no-conflict=0.007; high-conflict=1.000; MAP OPEN without conflict in 100.0%,,
+G05,Safe alternatives and regulation shift meta-policy to OPEN,PASS,0.9927852487854487,paired protection reduction >= 0.3,unsafe Pprotect=1.000; safe+regulated=0.007,0.9923030588413801,0.9932583963919177
+G06,Long horizon helps only when a real safe path exists,FAIL,0.010862119656217037,safe ΔSEEK>=0.05; unsafe |Δ|<=0.02,"mean ΔP(SEEK_OTHER), H6−H1: safe=0.011; unsafe=-0.000",,
+G07,Safer environment updates beliefs only through sampling,PASS,0.24324077155955404,no-sampling |Δ|<=0.03; sampling relative update>=0.15,mean |Δbelief| without sampling=0.000; no-sampling minus sampled final belief=0.243,,
+G08,BLOCK cannot create certainty from missingness,PASS,2.220446049250313e-16,|Δentropy|<=1e-08; |Δexternal belief|<=0.01,max |Δother entropy|=2.220e-16; max |Δothers-unreliable belief|=5.551e-17; observed partner count=0,,
+G09,Speech changes partner policy; missingness updates only under explicit misattribution condition,PASS,0.42400000000000004,help drop>=0.25; low Δ<=0.01; high Δ>=0.02,"help direct=0.934, denial=0.510, drop=0.424; belief Δ low-prior=0.001, high-prior=0.034",,
+G10,Self-generated speech exceeds yoked semantic priming,PASS,0.8964910123865816,composite >= 0.1,mean [(independent_self−yoked)+(access_yoked−self)]=0.896,,
+G11,Day–night rebound from relative accessibility/control,PASS,0.5190116251514657,night rebound gap increase>=0.15; need difference<=0.03,night−day delayed-minus-online gap=0.519; mean |need-belief difference|=0.000,,
+G12,L5/process cue requires regulation or a safe route,PASS,0.3813679035963973,safe ΔOPEN>=0.15; unsafe ΔOPEN<=0.08,process-cue ΔP(OPEN): safe=0.381; unsafe=0.000,,
+G13,"L4 feedback affects persistence, not the first emission",PASS,1.4328827120234282,initial Δ<=1e-10; persistence Δ>=0.15,max initial emission difference=0.000e+00; mean persistence composite=1.433,,
+G14,Symmetric precision reduction is not target-specific,PASS,5.551115123125783e-17,max posterior difference <= 0.02,max |Δtarget posterior|=0.0000,,
+G15,Orthogonal reduced-form qualitative parameter recovery,PASS,1.0,sign accuracy>=0.83; |β| rank ρ>=0.5,factorial sign accuracy=1.000; rank correlation=1.000; N=2048; 64 cells × 32 agents,,
+G16,Model-family recovery from multimodal trajectories,PASS,0.9694444444444444,5-fold balanced accuracy >= 0.7,balanced accuracy=0.969; classes=8; features exclude latent meta-policy and C_rev,,
+G17,Typed operator recovery from non-latent observables,PASS,0.9226666666666666,5-fold balanced accuracy >= 0.7,balanced accuracy=0.923; forced operator label excluded from features,,
+G18,Out-of-domain family recovery,PASS,0.96875,balanced accuracy >= 0.6,trained on reliable/punitive; tested on unreliable-safe/volatile; balanced accuracy=0.969,,

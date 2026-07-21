@@ -1,0 +1,62 @@
+{
+  "stage": "6 — full discrimination battery (family / operator / OOD), v0.4 analog of frozen v0.3b G16/G17/G18",
+  "status": "MIXED — family & OOD recovery PASS; operator recovery FAIL (substantive: accessibility-gate compression)",
+  "prereg_thresholds_from_v03b": {
+    "N_FAM": ">=0.70 (G16 was 0.969)",
+    "N_OP": ">=0.70 (G17 was 0.923)",
+    "N_OOD": ">=0.60 (G18 was 0.969)"
+  },
+  "N_FAM": {
+    "verdict": "PASS",
+    "adult_only_ba": 0.647,
+    "plus_hysteresis_ba": 0.851,
+    "finding": "THE load-bearing result. Adult 5-manipulation battery: balanced acc 0.647, EPT recall 0.51 / INTEROCEPTIVE 0.535 — the two ALIAS (confirms Stage 5b). Add the N21 hysteresis feature (Stage 5c): balanced acc 0.851, EPT 1.00 / INTERO 1.00 — alias BROKEN. The rescue is shown, not assumed: hysteresis is the feature that separates EPT from interoceptive-deficit.",
+    "adult_recall": {
+      "EPT_RC": 0.51,
+      "BLOCKING": 0.625,
+      "REGULATION_ONLY": 0.795,
+      "INTEROCEPTIVE": 0.535,
+      "FREQ_ONLY": 0.77
+    },
+    "full_recall": {
+      "EPT_RC": 1.0,
+      "BLOCKING": 0.655,
+      "REGULATION_ONLY": 0.825,
+      "INTEROCEPTIVE": 1.0,
+      "FREQ_ONLY": 0.775
+    }
+  },
+  "N_OOD": {
+    "verdict": "PASS",
+    "ba": 0.99,
+    "finding": "trained secure/insecure on Reliable+Punishing, held-out Unreliable-safe+Unpredictable recovered by M-map at 0.99. Developmental M-maps generalise out-of-environment."
+  },
+  "N_OP": {
+    "verdict": "FAIL",
+    "single_agent_ba": 0.588,
+    "population_ba": 0.4875,
+    "op_avg_population": {
+      "c_rep": 0.8325,
+      "c_reg": 0.45,
+      "c_world": 0.0475,
+      "c_src": 0.54,
+      "c_micro": 0.5675
+    },
+    "diagnosis": "Operator-level identifiability is LOST (population balanced acc 0.4875 < 0.70). Per-operator population recovery: c_rep 0.8325 (the ONLY operator clearly above threshold), c_src 0.54, c_micro 0.5675, c_reg 0.45, c_world 0.0475. Only c_rep recovers; c_micro (0.5675) sits just 0.03 above c_src (0.54) and is NOT in the recovery band — the earlier grouping of c_micro with c_rep was wrong. c_world is inert everywhere. ROOT: four of five operators route through the SAME scalar gate A_safe = noisyAND(Â_safe,D_self,R_SEEK,T_answer). On a defended agent R_SEEK is floored → gate stuck regardless of belief; on an open agent gate already high → belief saturates. Either way c_world/c_reg/c_src/c_micro collapse onto overlapping or near-floor signatures; only c_rep (direct representability) leaves a clear trace.",
+    "why_v03b_passed": "v0.3b G17 (0.923) recovered TYPED operators on the richer 108-state POMDP with distinct action-level fingerprints. The v0.4 accessibility layer deliberately compresses interventions into one gate scalar — the same compression that makes M enter through a single route makes several interventions observationally equivalent. Operator-identifiability is a COST of the accessibility formulation, not inherited.",
+    "not_tuned": "single-agent design revealed the issue; population design (faithful to G17) was run to check and made it WORSE — reported as-is, no threshold or feature adjustment to force PASS.",
+    "per_operator_population_ba": {
+      "c_rep": 0.8325,
+      "c_reg": 0.45,
+      "c_world": 0.0475,
+      "c_src": 0.54,
+      "c_micro": 0.5675
+    }
+  },
+  "candidate_resolutions_for_author": [
+    "Q1 (scope the claim): the paper claims FAMILY-level and DEVELOPMENTAL identifiability (both PASS), NOT operator-level. Write into §18 that the accessibility gate compresses interventions → operator recovery from behaviour alone is not identifiable in v0.4; operators are distinguished only by their DESIGN, not recovered from response. Honest boundary, mirrors the interoceptive boundary.",
+    "Q2 (richer observables): recover operators from the FULL internal trace (gate trajectory, Q(self) path, policy entropy over time) rather than the 4-channel endpoint. May restore identifiability but requires latent access — synthetic-only, weakens the human claim (like §18 A_safe factors).",
+    "Q3 (accept as finding): report operator-collapse as a genuine prediction — distinct clinical interventions that share the accessibility route produce indistinguishable short-term behaviour; only representability-touching (c_rep/c_micro) and temporal (hysteresis) signals identify. This is clinically meaningful (why single-session interventions look alike) and inverts to a testable claim."
+  ],
+  "interpretation_boundary": "Synthetic, nearest-template classifier, endpoint observables. Establishes family-level separability (via hysteresis) and OOD generalisation hold; operator-level separability does NOT, by gate compression. Does not test richer-observable operator recovery (Q2)."
+}

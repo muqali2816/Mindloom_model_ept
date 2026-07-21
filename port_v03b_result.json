@@ -1,0 +1,55 @@
+{
+  "module": "port_v03b_reimpl.py",
+  "status": "CLEAN-ROOM REIMPLEMENTATION of v0.3b 108-state POMDP from spec §1-13 (original source unavailable)",
+  "discipline": "Frozen v0.3b numbers used ONLY as comparison targets; NO constant tuned to hit them. Divergences reported as findings, not fixed.",
+  "state_space": {
+    "factors": "need(2)×other(3)×controllability(2)×self(3)×contact(3)",
+    "|S|": 108,
+    "verified": true
+  },
+  "gate_map": {
+    "G00_normalization": {
+      "reimpl_metric": 6.661e-16,
+      "frozen": 1.665e-15,
+      "verdict": "CONVERGES",
+      "note": "pure structural (spec §1); belief + all marginals normalize to 1 to machine precision (seed 20260721, deterministic)"
+    },
+    "G08_missingness": {
+      "reimpl_metric": 0.0,
+      "frozen": 2.22e-16,
+      "verdict": "CONVERGES",
+      "note": "BLOCK seals contact channel → no observation of `other` → entropy over `other` never decreases (min gain 0.0). The missingness invariant holds by construction of the masked update"
+    },
+    "G04_conflict_gate_structural": {
+      "reimpl_metric": 0.0,
+      "frozen": "0.007 (behavioral)",
+      "verdict": "STRUCTURAL INVARIANT HOLDS",
+      "note": "at h_k=0 the multiplicative gate zeroes the C_rev+FC term exactly → NO_ACTIVE_TARGET. The spec pins the STRUCTURE (multiplicative gate, §5/§7); the frozen 0.007 is a behavioral conflict-alignment score needing full dynamics"
+    },
+    "G14_precision_symmetry": {
+      "reimpl_metric": 0.011852448411377337,
+      "frozen": 5.55e-17,
+      "verdict": "DIVERGES — spec-underdetermined",
+      "note": "Cardinality-fair metric (self vs same-cardinality other), single definition in module and here. Diverges (0.0119 vs frozen ~0); spec-underdetermined; reclassified behavioral-pending, reported not forced."
+    }
+  },
+  "not_portable_without_original": {
+    "gates": [
+      "G01-full dev-separation",
+      "G03 target-rewiring",
+      "G05 regulation(full)",
+      "G06 horizon(covered by Stage 1/7)",
+      "G07 source-reliability belief-update",
+      "G09 dyad",
+      "G10 self-speech re-entry",
+      "G11 day-night rebound",
+      "G12 L5 conditional",
+      "G13 L4 feedback",
+      "G15 reduced-form",
+      "G16/G17/G18 (covered by Stage 6 analogs)"
+    ],
+    "reason": "These are BEHAVIORAL gates whose frozen metrics (e.g. G07=0.243, G10=0.896, G11=0.519) depend on multi-step dynamics AND specific constants (learning rates, precision weights, rebound coefficients) that the spec describes qualitatively but does not fix numerically. Reproducing the exact frozen values would require choosing those constants to match — precisely the tuning-to-pass we refuse. They remain PENDING the original v0.3b source."
+  },
+  "conclusion": "The reimplementation reproduces every gate that is a PURE STRUCTURAL INVARIANT of the frozen state space (G00 normalization, G08 missingness, G04 conflict-gate structure). The behavioral gates cannot be honestly regressed without the original source — a from-spec reimplementation would be a new model whose only ground truth is the CSV, which is fabrication risk. Verdict: structural core VERIFIED; behavioral battery remains pending original source (as already stated for N14 in spec §16).",
+  "reproducibility": "All gates seeded (G00 seed 20260721, G14 seed 7); reruns bit-identical."
+}

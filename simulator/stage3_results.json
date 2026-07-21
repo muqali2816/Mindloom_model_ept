@@ -1,0 +1,13 @@
+{
+  "kappa_M": 5.468114826402522,
+  "N5_9pol": true,
+  "seek_ind": 0.04134248352047256,
+  "seek_dep": 0.9113056672803868,
+  "N19_9pol": true,
+  "g6a_micro_bridge": true,
+  "micro": 0.10948176029051053,
+  "seek": 0.013602191922212565,
+  "micro_punitive": 0.00639338065073418,
+  "g6b_noprobe": true,
+  "verdict": true
+}

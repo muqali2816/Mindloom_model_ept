@@ -1,0 +1,11 @@
+{
+  "kappa_M": 5.468114826402522,
+  "N19_pass": true,
+  "N19_spread": 6.875477325973822e-05,
+  "N5_P_seek_indep": 0.11165981357009289,
+  "N5_P_seek_dep": 0.9998581249696934,
+  "N5_gate": true,
+  "N5_margin": true,
+  "N13_minM": 0.05000000000000003,
+  "verdict": true
+}

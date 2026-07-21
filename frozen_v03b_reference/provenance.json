@@ -1,0 +1,196 @@
+{
+  "project": "MINDLOOM-AIF EPT-RC",
+  "simulator_version": "0.3b-beta1",
+  "run_kind": "first_full_preregistered_synthetic_crash_test",
+  "started_utc": "2026-07-21T08:07:33.389120+00:00",
+  "finished_utc": "2026-07-21T08:12:11.204624+00:00",
+  "elapsed_seconds": 277.81550312042236,
+  "developmental_seconds": 117.93481922149658,
+  "gates_seconds": 145.68424010276794,
+  "seed": 20260720,
+  "config": {
+    "version": "0.3b-beta1",
+    "freeze_date": "2026-07-21",
+    "seed": 20260720,
+    "notes": [
+      "v0.3b patch set was frozen before the first full v0.3b benchmark run.",
+      "The six patches are: active-target gate, horizon geometry, source indexing, explicit misattribution gate, conditional L5 leverage, and orthogonal recovery design.",
+      "All v0.3a thresholds are retained unchanged for direct comparison.",
+      "Passing synthetic gates establishes internal coherence/identifiability only, not empirical truth in humans.",
+      "A failed gate remains in the report; the same full run is not retuned post hoc."
+    ],
+    "run": {
+      "developmental_agents_per_environment": 72,
+      "developmental_episodes": 70,
+      "final_window": 20,
+      "graph_rewire_scenarios": 500,
+      "causal_pairs": 500,
+      "family_agents_per_class": 90,
+      "family_trials_per_agent": 12,
+      "operator_trials_per_class": 500,
+      "reduced_form_probes_per_developed_agent": 18,
+      "reduced_form_factorial_agents": 32,
+      "reduced_form_factorial_conditions": 64,
+      "bootstrap_samples": 1200
+    },
+    "thresholds": {
+      "G00_state_space_integrity": {
+        "max_normalization_error": 1e-10
+      },
+      "G01_developmental_separation": {
+        "protection_difference_min": 0.25,
+        "ask_difference_min": 0.15,
+        "independence_difference_min": 0.25
+      },
+      "G02_functional_centrality": {
+        "posterior_margin_min": 0.1
+      },
+      "G03_graph_rewiring": {
+        "switch_rate_min": 0.7
+      },
+      "G04_conflict_gate": {
+        "no_conflict_protection_max": 0.25,
+        "high_conflict_protection_min": 0.65
+      },
+      "G05_safe_regulation": {
+        "protection_reduction_min": 0.3
+      },
+      "G06_horizon_safe_path": {
+        "seek_other_increase_safe_min": 0.05,
+        "seek_other_increase_unsafe_max": 0.02
+      },
+      "G07_environment_shift_sampling": {
+        "no_sampling_abs_change_max": 0.03,
+        "sampling_relative_update_min": 0.15
+      },
+      "G08_missingness": {
+        "entropy_abs_change_max": 1e-08,
+        "external_belief_abs_change_max": 0.01
+      },
+      "G09_dyadic_missingness": {
+        "help_drop_min": 0.25,
+        "low_misattribution_change_max": 0.01,
+        "high_misattribution_change_min": 0.02
+      },
+      "G10_self_speech": {
+        "self_vs_yoked_composite_min": 0.1
+      },
+      "G11_day_night": {
+        "night_rebound_gap_min": 0.15,
+        "world_need_difference_max": 0.03
+      },
+      "G12_l5_conditional": {
+        "safe_opening_min": 0.15,
+        "unsafe_opening_max": 0.08
+      },
+      "G13_l4_feedback": {
+        "initial_emission_difference_max": 1e-10,
+        "persistence_difference_min": 0.15
+      },
+      "G14_symmetric_precision": {
+        "target_posterior_max_difference": 0.02
+      },
+      "G15_reduced_form_recovery": {
+        "sign_accuracy_min": 0.83,
+        "rank_correlation_min": 0.5
+      },
+      "G16_family_recovery": {
+        "balanced_accuracy_min": 0.7
+      },
+      "G17_operator_recovery": {
+        "balanced_accuracy_min": 0.7
+      },
+      "G18_family_recovery_ood": {
+        "balanced_accuracy_min": 0.6
+      }
+    }
+  },
+  "config_sha256": "e742d8d9004263ec6e35fd715118e08b2d972b050cac6903a1ca5b101aac92ac",
+  "source_hash": "c0a2164ef820d212e2d439724e3468ee",
+  "source_files": {
+    "mindloom_sim/__init__.py": "9b3e2f2d47a59fcf321c994b7b8c6651c20c8a5e271b1bd9da50d3890b1ca128",
+    "mindloom_sim/agent.py": "3db207a2f231a51e65435521138c2c7580162936071697442583058bdea5e0d6",
+    "mindloom_sim/config.py": "44103a1fde265b6fdf90305debac696e97f1282b594942f6e61601db45a87a4b",
+    "mindloom_sim/environment.py": "9e6ff14425729e47d8df42b3d0a18ea9dd9ce07fc32531ee613e2d1f150a9e97",
+    "mindloom_sim/experiments.py": "e52485918b18d16c42e4c8a9d59ac3cde6780688f6ad5b5a9d7f564c2f91c791",
+    "mindloom_sim/math_utils.py": "d3f8ffd5df3beccac35f945318ace9166b8ecd964e51faad672a6900adf52ddc",
+    "mindloom_sim/plotting.py": "13deeae17b07d953ee25ec1d97b6ff6fec65599d7fb812f56e7ebdce62b2270c",
+    "mindloom_sim/state_space.py": "dc5f29af05cc043ef066978441c996e9d8424c4cf630da7e9c3df5f610d51cb4",
+    "run_benchmark.py": "45b63135122a8a066b128f3bce04657f229a6951dbfe82f3d7b6ecf8f4c8e233",
+    "configs/preregistered_gates.yaml": "e742d8d9004263ec6e35fd715118e08b2d972b050cac6903a1ca5b101aac92ac"
+  },
+  "python": "3.13.5 (main, May  5 2026, 21:05:52) [GCC 14.2.0]",
+  "platform": "Linux-4.4.0-x86_64-with-glibc2.41",
+  "packages": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scipy": "1.17.0",
+    "matplotlib": "3.10.8",
+    "scikit-learn": "1.8.0",
+    "statsmodels": "0.14.6",
+    "PyYAML": "6.0.3",
+    "python-docx": "1.2.0",
+    "pytest": "9.0.2"
+  },
+  "unit_tests": {
+    "returncode": 0,
+    "seconds": 6.327853679656982,
+    "log": "..............                                                           [100%]\n14 passed in 3.29s"
+  },
+  "counts": {
+    "developmental_trials": 20160,
+    "developmental_agents": 288,
+    "gates_total": 19,
+    "gates_pass": 18,
+    "gates_fail": 1
+  },
+  "outputs": {
+    "developmental_trajectories": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/results/full_preregistered_run/developmental_trajectories.csv.gz",
+    "developmental_summary": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/results/full_preregistered_run/developmental_summary.csv",
+    "gate_results": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/results/full_preregistered_run/gate_results.csv",
+    "artifacts": {
+      "G02_target_table": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/results/full_preregistered_run/G02_target_table.csv.gz",
+      "G03_rewiring": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/results/full_preregistered_run/G03_rewiring.csv.gz",
+      "G04_conflict": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/results/full_preregistered_run/G04_conflict.csv.gz",
+      "G05_safe_regulation": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/results/full_preregistered_run/G05_safe_regulation.csv.gz",
+      "G06_horizon": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/results/full_preregistered_run/G06_horizon.csv.gz",
+      "G07_environment_shift": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/results/full_preregistered_run/G07_environment_shift.csv.gz",
+      "G08_missingness": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/results/full_preregistered_run/G08_missingness.csv.gz",
+      "G09_dyad": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/results/full_preregistered_run/G09_dyad.csv.gz",
+      "G10_self_speech": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/results/full_preregistered_run/G10_self_speech.csv.gz",
+      "G11_day_night": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/results/full_preregistered_run/G11_day_night.csv.gz",
+      "G12_l5": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/results/full_preregistered_run/G12_l5.csv.gz",
+      "G13_l4_feedback": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/results/full_preregistered_run/G13_l4_feedback.csv.gz",
+      "G14_global_precision": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/results/full_preregistered_run/G14_global_precision.csv.gz",
+      "reduced_form_data": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/results/full_preregistered_run/reduced_form_data.csv.gz",
+      "G15_coefficients": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/results/full_preregistered_run/G15_coefficients.csv.gz",
+      "family_long": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/results/full_preregistered_run/family_long.csv.gz",
+      "family_summary": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/results/full_preregistered_run/family_summary.csv.gz",
+      "G16_family_confusion": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/results/full_preregistered_run/G16_family_confusion.csv.gz",
+      "G18_ood_confusion": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/results/full_preregistered_run/G18_ood_confusion.csv.gz",
+      "G16_feature_importance": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/results/full_preregistered_run/G16_feature_importance.csv.gz",
+      "operator_data": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/results/full_preregistered_run/operator_data.csv.gz",
+      "G17_operator_confusion": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/results/full_preregistered_run/G17_operator_confusion.csv.gz",
+      "G17_feature_importance": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/results/full_preregistered_run/G17_feature_importance.csv.gz"
+    },
+    "figures": {
+      "developmental_protection": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/figures/full_preregistered_run/01_developmental_protection.png",
+      "developmental_ask": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/figures/full_preregistered_run/02_developmental_ask.png",
+      "final_environment": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/figures/full_preregistered_run/03_final_environment.png",
+      "gate_status": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/figures/full_preregistered_run/04_gate_status.png",
+      "conflict_gate": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/figures/full_preregistered_run/05_conflict_gate.png",
+      "safe_regulation": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/figures/full_preregistered_run/06_safe_regulation.png",
+      "horizon": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/figures/full_preregistered_run/07_horizon.png",
+      "sampling_shift": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/figures/full_preregistered_run/08_sampling_shift.png",
+      "day_night": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/figures/full_preregistered_run/09_day_night.png",
+      "l5": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/figures/full_preregistered_run/10_l5_conditional.png",
+      "coefficients": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/figures/full_preregistered_run/11_reduced_form_coefficients.png",
+      "family_cm": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/figures/full_preregistered_run/12_family_confusion.png",
+      "ood_cm": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/figures/full_preregistered_run/13_ood_confusion.png",
+      "operator_cm": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/figures/full_preregistered_run/14_operator_confusion.png",
+      "family_importance": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/figures/full_preregistered_run/15_family_feature_importance.png",
+      "operator_importance": "/mnt/data/MINDLOOM_EPT_RC_Simulator_v0_3b/figures/full_preregistered_run/16_operator_feature_importance.png"
+    }
+  },
+  "interpretation_boundary": "Passing gates supports internal computational coherence and synthetic identifiability only. It does not establish validity in human participants, neural implementation, diagnostic use, or clinical efficacy."
+}
