@@ -23,7 +23,13 @@ rng=np.random.default_rng(20260721)
 H,SAFE=4,0.9; N=100; SD=0.05
 ENV_Q={"Reliable":[0.054,0.80,0.145],"Unreliable_safe":[0.103,0.437,0.461],
        "Punishing":[0.696,0.101,0.204],"Unpredictable":[0.406,0.391,0.203]}
+def proj(q, floor=0.02):
+    """Project onto the floored 3-simplex BEFORE any M/D_JS (audit §10.4).
+    Clip to floor, then renormalize so the vector is a probability distribution."""
+    q=np.clip(np.asarray(q,float),floor,None); return q/q.sum()
+ENV_Q={e:list(proj(q)) for e,q in ENV_Q.items()}   # ENV_Q rounded to 0.999/1.001 -> exact simplex
 def obs(q,Qh,Ds,Ta):
+    q=proj(q)   # guarantee a distribution reaches posterior/M/d_js
     p,_=s3.posterior(H,SAFE,q,Q_hat=Qh,D_self=Ds,T_answer=Ta)
     gate=s3.A_safe(Qh,Ds,s3.M("SEEK_OTHER",q),Ta)
     return np.array([p["SEEK_OTHER"]+p["ASK"], p["MICRO_REQUEST"], gate, 1-q[0]])
@@ -79,8 +85,11 @@ n_op=ba_op>=0.70
 print("\n"+"="*70)
 print(f"[N-OP population] balanced acc = {ba_op:.3f} >= 0.70 -> {'PASS' if n_op else 'FAIL'}")
 print(f"  (Stage 6 single-punitive-agent was 0.588 — 3/5 operators inert on defended agent)")
-print("="*70)
-out=dict(env_recall={e:env_acc[e].tolist() for e in ENV_Q},op_avg=dict(zip(opnames,op_avg.tolist())),
-   N_OP_population_ba=float(ba_op),N_OP=bool(n_op),threshold=0.70,
-   note="faithful G17-analog: operator recovery across developmental population; single-agent (Stage 6) fails by design (inert operators on defended agent)")
-open("stage6b_results.json","w").write(json.dumps(out,indent=2))
+print(f"STAGE 6b VERDICT: {'PASS' if n_op else 'FAIL'}  [N-OP population BA={ba_op:.3f} vs 0.70]")
+
+if __name__=="__main__":
+    print("="*70)
+    out=dict(env_recall={e:env_acc[e].tolist() for e in ENV_Q},op_avg=dict(zip(opnames,op_avg.tolist())),
+       N_OP_population_ba=float(ba_op),N_OP=bool(n_op),threshold=0.70,
+       note="faithful G17-analog: operator recovery across developmental population; single-agent (Stage 6) fails by design (inert operators on defended agent)")
+    open("stage6b_results.json","w").write(json.dumps(out,indent=2))

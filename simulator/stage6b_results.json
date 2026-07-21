@@ -1,18 +1,18 @@
 {
   "env_recall": {
     "Reliable": [
-      0.68,
-      0.26,
-      0.19,
+      0.67,
+      0.31,
+      0.0,
       0.6,
       0.06
     ],
     "Unreliable_safe": [
-      0.75,
-      0.44,
+      0.66,
+      0.43,
       0.0,
       0.4,
-      0.36
+      0.29
     ],
     "Punishing": [
       0.99,
@@ -30,13 +30,13 @@
     ]
   },
   "op_avg": {
-    "c_rep": 0.8325,
-    "c_reg": 0.45,
-    "c_world": 0.0475,
+    "c_rep": 0.8075000000000001,
+    "c_reg": 0.46,
+    "c_world": 0.0,
     "c_src": 0.54,
-    "c_micro": 0.5675
+    "c_micro": 0.55
   },
-  "N_OP_population_ba": 0.4875,
+  "N_OP_population_ba": 0.47150000000000003,
   "N_OP": false,
   "threshold": 0.7,
   "note": "faithful G17-analog: operator recovery across developmental population; single-agent (Stage 6) fails by design (inert operators on defended agent)"

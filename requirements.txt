@@ -1,1 +1,4 @@
-numpy>=1.24
+# Exact pin for bit-reproducible frozen results (see pyproject.toml [tool.mindloom.frozen_environment]).
+# Verdicts are stable across nearby NumPy versions; population summaries may drift at 3rd decimal.
+numpy==2.4.6
+

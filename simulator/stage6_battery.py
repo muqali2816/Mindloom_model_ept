@@ -66,7 +66,10 @@ n_fam = ba_full>=0.70
 # observable response to operator k = per-channel deltas [dSEEK, dMICRO, dGate, dQself_shift]
 def op_signature(k):
     Q=np.array([0.90,0.05,0.05]); H,SAFE=4,0.9
+    def _proj(q,floor=0.02):  # simplex projection before any M/D_JS (audit §10.4)
+        q=np.clip(np.asarray(q,float),floor,None); return q/q.sum()
     def obs(Qh,Ds,Ta,q):
+        q=_proj(q)
         p,_=s3.posterior(H,SAFE,q,Q_hat=Qh,D_self=Ds,T_answer=Ta)
         gate=s3.A_safe(Qh,Ds,s3.M("SEEK_OTHER",q),Ta)
         return np.array([p["SEEK_OTHER"]+p["ASK"], p["MICRO_REQUEST"], gate, 1-q[0]])
@@ -135,12 +138,14 @@ print("\n"+"="*74)
 print(f"[N-FAM +hyst {ba_full:.3f}>=.70 {'PASS' if n_fam else 'FAIL'}]  adult-only {ba_adult:.3f} (EPT/INTERO confusable — Stage 5b)")
 print(f"[N-OP  {ba_op:.3f}>=.70 {'PASS' if n_op else 'FAIL'}]  [N-OOD {ba_ood:.3f}>=.60 {'PASS' if n_ood else 'FAIL'}]")
 print(f"STAGE 6 VERDICT: {verdict_label}")
-print("="*74)
-out=dict(family_templates={f:templ[f].tolist() for f in FAMS},feature_labels=labels6,
-  N_FAM_adult_ba=float(ba_adult),N_FAM_adult_recall=dict(zip(FAMS,rec_adult.tolist())),
-  N_FAM_full_ba=float(ba_full),N_FAM_full_recall=dict(zip(FAMS,rec_full.tolist())),N_FAM=bool(n_fam),
-  N_OP_ba=float(ba_op),N_OP_recall=dict(zip(opnames,rec_op.tolist())),N_OP=bool(n_op),
-  N_OOD_ba=float(ba_ood),N_OOD_train=train,N_OOD_test=test,N_OOD=bool(n_ood),
-  thresholds=dict(N_FAM=0.70,N_OP=0.70,N_OOD=0.60),verdict=bool(verdict),
-  verdict_label=verdict_label,subgates_passed=int(n_pass))
-open("stage6_results.json","w").write(json.dumps(out,indent=2))
+
+if __name__=="__main__":
+    print("="*74)
+    out=dict(family_templates={f:templ[f].tolist() for f in FAMS},feature_labels=labels6,
+      N_FAM_adult_ba=float(ba_adult),N_FAM_adult_recall=dict(zip(FAMS,rec_adult.tolist())),
+      N_FAM_full_ba=float(ba_full),N_FAM_full_recall=dict(zip(FAMS,rec_full.tolist())),N_FAM=bool(n_fam),
+      N_OP_ba=float(ba_op),N_OP_recall=dict(zip(opnames,rec_op.tolist())),N_OP=bool(n_op),
+      N_OOD_ba=float(ba_ood),N_OOD_train=train,N_OOD_test=test,N_OOD=bool(n_ood),
+      thresholds=dict(N_FAM=0.70,N_OP=0.70,N_OOD=0.60),verdict=bool(verdict),
+      verdict_label=verdict_label,subgates_passed=int(n_pass))
+    open("stage6_results.json","w").write(json.dumps(out,indent=2))

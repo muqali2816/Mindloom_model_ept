@@ -63,28 +63,30 @@ def posterior(H, safe_alt, Qself):
 # Test: at long horizon H=6 with a safe path, P(SEEK | independent) must stay LOW
 #       (gated), while P(SEEK | dependent) is high. N5 margin = P(dep)-P(indep).
 HMAX = 6
-print("="*64); print("STAGE 2 — representability gating of horizon (gate N5)")
-print(f"κ_M (derived from §17 floor) = {KAPPA_M:.3f}   β={BETA}  γ={GAMMA}")
-print("="*64)
-print(f"\n--- SAFE PATH, sweep H ---")
-print(f"{'H':>3} | {'P(SEEK|indep)':>13} | {'P(SEEK|dep)':>11} | {'γΔG':>7} | {'ΔlnM':>6}")
-for H in [1,2,3,4,6]:
-    pi = posterior(H,0.9,Q_INDEP)["SEEK_OTHER"]; pd = posterior(H,0.9,Q_DEP)["SEEK_OTHER"]
-    gdg = GAMMA*(hs.expected_free_energy("SELF_SOOTHE",H,0.9)-hs.expected_free_energy("SEEK_OTHER",H,0.9))
-    dlm = lnM(COORDS["SEEK_OTHER"],Q_INDEP)-lnM(COORDS["SELF_SOOTHE"],Q_INDEP)
-    print(f"{H:>3} | {pi:>13.4f} | {pd:>11.4f} | {gdg:>7.2f} | {dlm:>6.2f}")
 
-p_ind = posterior(HMAX,0.9,Q_INDEP)["SEEK_OTHER"]
-p_dep = posterior(HMAX,0.9,Q_DEP)["SEEK_OTHER"]
-GATE_MAX_INDEP = 0.50   # pre-registered: gated independent-self must stay below chance at H=6
-n5_gated  = p_ind <= GATE_MAX_INDEP
-n5_margin = (p_dep - p_ind) >= 0.30
-print("\n" + "="*64); print("PRE-REGISTERED N5 CHECK")
-print("="*64)
-print(f"[gate]   P(SEEK|indep,H=6,safe) = {p_ind:.3f}  need ≤ {GATE_MAX_INDEP}  -> {'PASS' if n5_gated else 'FAIL'}")
-print(f"[margin] P(dep)-P(indep)        = {p_dep-p_ind:+.3f}  need ≥ 0.30      -> {'PASS' if n5_margin else 'FAIL'}")
-print(f"\nSTAGE 2 (N5 representability gating): {'PASS' if (n5_gated and n5_margin) else 'FAIL'}")
-print(f"\nDIAGNOSIS: horizon term γΔG is UNBOUNDED in H (linear), representability ΔlnM is")
-print(f"BOUNDED (|ΔlnM| ≤ κ·ln2 = {KAPPA_M*np.log(2):.2f}). At H where γΔG > |ΔlnM|, the additive")
-print(f"combination (§4) lets horizon dominate — representability cannot gate. This is a")
-print(f"STRUCTURAL property of -γG+lnM, not a constant choice.")
+if __name__=="__main__":
+    print("="*64); print("STAGE 2 — representability gating of horizon (gate N5)")
+    print(f"κ_M (derived from §17 floor) = {KAPPA_M:.3f}   β={BETA}  γ={GAMMA}")
+    print("="*64)
+    print(f"\n--- SAFE PATH, sweep H ---")
+    print(f"{'H':>3} | {'P(SEEK|indep)':>13} | {'P(SEEK|dep)':>11} | {'γΔG':>7} | {'ΔlnM':>6}")
+    for H in [1,2,3,4,6]:
+        pi = posterior(H,0.9,Q_INDEP)["SEEK_OTHER"]; pd = posterior(H,0.9,Q_DEP)["SEEK_OTHER"]
+        gdg = GAMMA*(hs.expected_free_energy("SELF_SOOTHE",H,0.9)-hs.expected_free_energy("SEEK_OTHER",H,0.9))
+        dlm = lnM(COORDS["SEEK_OTHER"],Q_INDEP)-lnM(COORDS["SELF_SOOTHE"],Q_INDEP)
+        print(f"{H:>3} | {pi:>13.4f} | {pd:>11.4f} | {gdg:>7.2f} | {dlm:>6.2f}")
+
+    p_ind = posterior(HMAX,0.9,Q_INDEP)["SEEK_OTHER"]
+    p_dep = posterior(HMAX,0.9,Q_DEP)["SEEK_OTHER"]
+    GATE_MAX_INDEP = 0.50   # pre-registered: gated independent-self must stay below chance at H=6
+    n5_gated  = p_ind <= GATE_MAX_INDEP
+    n5_margin = (p_dep - p_ind) >= 0.30
+    print("\n" + "="*64); print("PRE-REGISTERED N5 CHECK")
+    print("="*64)
+    print(f"[gate]   P(SEEK|indep,H=6,safe) = {p_ind:.3f}  need ≤ {GATE_MAX_INDEP}  -> {'PASS' if n5_gated else 'FAIL'}")
+    print(f"[margin] P(dep)-P(indep)        = {p_dep-p_ind:+.3f}  need ≥ 0.30      -> {'PASS' if n5_margin else 'FAIL'}")
+    print(f"\nSTAGE 2 (N5 representability gating): {'PASS' if (n5_gated and n5_margin) else 'FAIL'}")
+    print(f"\nDIAGNOSIS: horizon term γΔG is UNBOUNDED in H (linear), representability ΔlnM is")
+    print(f"BOUNDED (|ΔlnM| ≤ κ·ln2 = {KAPPA_M*np.log(2):.2f}). At H where γΔG > |ΔlnM|, the additive")
+    print(f"combination (§4) lets horizon dominate — representability cannot gate. This is a")
+    print(f"STRUCTURAL property of -γG+lnM, not a constant choice.")

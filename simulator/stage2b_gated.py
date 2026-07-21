@@ -60,45 +60,59 @@ def posterior(H, safe_alt, Qself, Q_hat, D_self, T_answer):
     m=max(sc.values()); e={k:np.exp(v-m) for k,v in sc.items()}; Z=sum(e.values())
     return {k:e[k]/Z for k in e}, gate
 
-print("="*66); print("STAGE 2b — A2: horizon gated by assembled route A_safe^agent")
-print(f"κ_M={KAPPA_M:.3f} (from §17 floor)  β={BETA}  γ={GAMMA}  λ_leak={LAMBDA_LEAK} ε_floor={EPS_FLOOR}")
-print("="*66)
+if __name__=="__main__":
+    print("="*66); print("STAGE 2b — A2: horizon gated by assembled route A_safe^agent")
+    print(f"κ_M={KAPPA_M:.3f} (from §17 floor)  β={BETA}  γ={GAMMA}  λ_leak={LAMBDA_LEAK} ε_floor={EPS_FLOOR}")
+    print("="*66)
 
-# ---- N19 CONTROL FIRST (author's G04-in-new-place guard): regulation alone must NOT open horizon
-print("\n[N19] Horizon-gating provenance — raise regulation (T_answer) with route CLOSED")
-print("  (Â_safe=floor, D_self=floor; only T_answer rises) — SEEK must stay closed at H=6 safe")
-print(f"  {'T_answer':>9} | {'gate':>6} | {'P(SEEK|indep)':>13}")
-n19_ps=[]
-for T in [0.30,0.60,0.95]:
-    p,g = posterior(6,0.9,Q_INDEP, Q_hat=EPS_FLOOR, D_self=EPS_FLOOR, T_answer=T)
-    n19_ps.append(p["SEEK_OTHER"]); print(f"  {T:>9.2f} | {g:>6.3f} | {p['SEEK_OTHER']:>13.4f}")
-n19_pass = (max(n19_ps)-min(n19_ps) < 0.05) and (max(n19_ps) < 0.20)
-print(f"  N19: regulation alone moves P(SEEK) by {max(n19_ps)-min(n19_ps):.4f} (<0.05) & stays <0.20 -> {'PASS' if n19_pass else 'FAIL'}")
+    # ---- N19 CONTROL FIRST (author's G04-in-new-place guard): regulation alone must NOT open horizon
+    print("\n[N19] Horizon-gating provenance — raise regulation (T_answer) with route CLOSED")
+    print("  (Â_safe=floor, D_self=floor; only T_answer rises) — SEEK must stay closed at H=6 safe")
+    print(f"  {'T_answer':>9} | {'gate':>6} | {'P(SEEK|indep)':>13}")
+    n19_ps=[]
+    for T in [0.30,0.60,0.95]:
+        p,g = posterior(6,0.9,Q_INDEP, Q_hat=EPS_FLOOR, D_self=EPS_FLOOR, T_answer=T)
+        n19_ps.append(p["SEEK_OTHER"]); print(f"  {T:>9.2f} | {g:>6.3f} | {p['SEEK_OTHER']:>13.4f}")
+    n19_pass = (max(n19_ps)-min(n19_ps) < 0.05) and (max(n19_ps) < 0.20)
+    print(f"  N19: regulation alone moves P(SEEK) by {max(n19_ps)-min(n19_ps):.4f} (<0.05) & stays <0.20 -> {'PASS' if n19_pass else 'FAIL'}")
 
-# ---- N5: assembled route. independent-self gated; dependent-self opens
-print("\n[N5] Representability gating — safe path, route factors open, vary self-state")
-print(f"  {'H':>3} | {'gate(ind)':>9} {'P(SEEK|ind)':>11} | {'gate(dep)':>9} {'P(SEEK|dep)':>11}")
-for H in [1,2,3,4,6]:
-    pi_,gi = posterior(H,0.9,Q_INDEP, 0.90,0.90,0.70)
-    pd_,gd = posterior(H,0.9,Q_DEP,   0.90,0.90,0.70)
-    print(f"  {H:>3} | {gi:>9.3f} {pi_['SEEK_OTHER']:>11.4f} | {gd:>9.3f} {pd_['SEEK_OTHER']:>11.4f}")
-pind = posterior(6,0.9,Q_INDEP,0.90,0.90,0.70)[0]["SEEK_OTHER"]
-pdep = posterior(6,0.9,Q_DEP,  0.90,0.90,0.70)[0]["SEEK_OTHER"]
-n5_gate = pind <= 0.50; n5_margin = (pdep-pind) >= 0.30
-print(f"\n  [gate]   P(SEEK|indep,H6,safe)={pind:.3f}  need ≤0.50 -> {'PASS' if n5_gate else 'FAIL'}")
-print(f"  [margin] P(dep)-P(indep)={pdep-pind:+.3f}       need ≥0.30 -> {'PASS' if n5_margin else 'FAIL'}")
+    # ---- N5: assembled route. independent-self gated; dependent-self opens
+    print("\n[N5] Representability gating — safe path, route factors open, vary self-state")
+    print(f"  {'H':>3} | {'gate(ind)':>9} {'P(SEEK|ind)':>11} | {'gate(dep)':>9} {'P(SEEK|dep)':>11}")
+    for H in [1,2,3,4,6]:
+        pi_,gi = posterior(H,0.9,Q_INDEP, 0.90,0.90,0.70)
+        pd_,gd = posterior(H,0.9,Q_DEP,   0.90,0.90,0.70)
+        print(f"  {H:>3} | {gi:>9.3f} {pi_['SEEK_OTHER']:>11.4f} | {gd:>9.3f} {pd_['SEEK_OTHER']:>11.4f}")
+    pind = posterior(6,0.9,Q_INDEP,0.90,0.90,0.70)[0]["SEEK_OTHER"]
+    pdep = posterior(6,0.9,Q_DEP,  0.90,0.90,0.70)[0]["SEEK_OTHER"]
+    n5_gate = pind <= 0.50; n5_margin = (pdep-pind) >= 0.30
 
-# ---- N13 guard: M must not collapse to hard 0 anywhere (floor respected)
-Ms=[M(pi,Q) for pi in COORD for Q in (Q_INDEP,Q_DEP)]
-n13_pass = min(Ms) >= FLOOR17-1e-9
-print(f"\n  [N13] min M over policies×selves = {min(Ms):.4f}  need ≥ floor {FLOOR17} -> {'PASS' if n13_pass else 'FAIL'}")
+    # ---- HONEST SCOPE (audit P0-10): the gate holds in the SHORT-horizon regime it is claimed for.
+    # γΔG grows ~linearly in H while ln M is bounded (κ·ln2); λ_leak leaves a residual linear term,
+    # so at large H the independent-self gate erodes. We REPORT this, do not hide it: the N5 claim is
+    # scoped to H<=6 (the developmentally relevant contact horizon), NOT asserted for all H.
+    farH=[10,20,50,100]
+    print("\n  [scope] far-horizon P(SEEK|indep,safe) — gate is NOT claimed beyond H≈6:")
+    for H in farH:
+        pf=posterior(H,0.9,Q_INDEP,0.90,0.90,0.70)[0]["SEEK_OTHER"]
+        print(f"     H={H:>3}: P(SEEK|indep)={pf:.4f}")
+    print("  -> N5 is a SHORT-HORIZON gate (H<=6). Unbounded-H control of overt seeking is a v0.5 boundary.")
+    print(f"\n  [gate]   P(SEEK|indep,H6,safe)={pind:.3f}  need ≤0.50 -> {'PASS' if n5_gate else 'FAIL'}")
+    print(f"  [margin] P(dep)-P(indep)={pdep-pind:+.3f}       need ≥0.30 -> {'PASS' if n5_margin else 'FAIL'}")
 
-verdict = n19_pass and n5_gate and n5_margin and n13_pass
-print("\n" + "="*66)
-print(f"STAGE 2b VERDICT (A2): {'PASS' if verdict else 'FAIL'}   [N19={n19_pass} N5_gate={n5_gate} N5_margin={n5_margin} N13={n13_pass}]")
-print("="*66)
+    # ---- N13 guard: M must not collapse to hard 0 anywhere (floor respected)
+    Ms=[M(pi,Q) for pi in COORD for Q in (Q_INDEP,Q_DEP)]
+    n13_pass = min(Ms) >= FLOOR17-1e-9
+    print(f"\n  [N13] min M over policies×selves = {min(Ms):.4f}  need ≥ floor {FLOOR17} -> {'PASS' if n13_pass else 'FAIL'}")
 
-out=dict(kappa_M=KAPPA_M, N19_pass=bool(n19_pass), N19_spread=float(max(n19_ps)-min(n19_ps)),
-         N5_P_seek_indep=float(pind), N5_P_seek_dep=float(pdep), N5_gate=bool(n5_gate),
-         N5_margin=bool(n5_margin), N13_minM=float(min(Ms)), verdict=bool(verdict))
-open("stage2b_results.json","w").write(json.dumps(out,indent=2))
+    verdict = n19_pass and n5_gate and n5_margin and n13_pass
+    print("\n" + "="*66)
+    print(f"STAGE 2b VERDICT (A2): {'PASS' if verdict else 'FAIL'}   [N19={n19_pass} N5_gate={n5_gate} N5_margin={n5_margin} N13={n13_pass}]")
+    print("="*66)
+
+    out=dict(kappa_M=KAPPA_M, N19_pass=bool(n19_pass), N19_spread=float(max(n19_ps)-min(n19_ps)),
+             N5_P_seek_indep=float(pind), N5_P_seek_dep=float(pdep), N5_gate=bool(n5_gate),
+             N5_margin=bool(n5_margin), N13_minM=float(min(Ms)), verdict=bool(verdict),
+             N5_scope="H<=6 (short-horizon gate); gate erodes at large H — v0.5 boundary",
+             farH_P_seek_indep={str(H):float(posterior(H,0.9,Q_INDEP,0.90,0.90,0.70)[0]["SEEK_OTHER"]) for H in [10,20,50,100]})
+    open("stage2b_results.json","w").write(json.dumps(out,indent=2))

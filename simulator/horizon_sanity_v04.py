@@ -83,22 +83,23 @@ def sweep(safe_alt, label):
     print(f"  ΔP(SEEK_OTHER), H=1→6 : {delta:+.4f}")
     return delta
 
-print("="*60)
-print("STAGE 1 — Horizon geometry sanity (no M)")
-print("Frozen constants:",
-      dict(contact_cost=CONTACT_COST, w_residual_need=W_RESIDUAL_NEED,
-           w_safe_sampling=W_SAFE_SAMPLING, safe_alt_high=SAFE_ALT_HIGH,
-           success_prob=SUCCESS_PROB, gamma=GAMMA))
-print("="*60)
+if __name__=="__main__":
+    print("="*60)
+    print("STAGE 1 — Horizon geometry sanity (no M)")
+    print("Frozen constants:",
+          dict(contact_cost=CONTACT_COST, w_residual_need=W_RESIDUAL_NEED,
+               w_safe_sampling=W_SAFE_SAMPLING, safe_alt_high=SAFE_ALT_HIGH,
+               success_prob=SUCCESS_PROB, gamma=GAMMA))
+    print("="*60)
 
-d_safe   = sweep(SAFE_ALT_HIGH, "SAFE PATH EXISTS")
-d_unsafe = sweep(SAFE_ALT_LOW,  "NO SAFE PATH")
+    d_safe   = sweep(SAFE_ALT_HIGH, "SAFE PATH EXISTS")
+    d_unsafe = sweep(SAFE_ALT_LOW,  "NO SAFE PATH")
 
-print("\n" + "="*60)
-print("PRE-REGISTERED CHECKS")
-print("="*60)
-check_safe   = d_safe   >= G06B_THRESHOLD
-check_unsafe = d_unsafe <= 0.02          # unsafe must NOT open SEEK (allow tiny noise)
-print(f"[safe]   ΔSEEK = {d_safe:+.4f}  need ≥ {G06B_THRESHOLD}   -> {'PASS' if check_safe else 'FAIL'}")
-print(f"[unsafe] ΔSEEK = {d_unsafe:+.4f}  need ≤ 0.02          -> {'PASS' if check_unsafe else 'FAIL'}")
-print(f"\nSTAGE 1 (sign fix §8): {'PASS' if (check_safe and check_unsafe) else 'FAIL'}")
+    print("\n" + "="*60)
+    print("PRE-REGISTERED CHECKS")
+    print("="*60)
+    check_safe   = d_safe   >= G06B_THRESHOLD
+    check_unsafe = d_unsafe <= 0.02          # unsafe must NOT open SEEK (allow tiny noise)
+    print(f"[safe]   ΔSEEK = {d_safe:+.4f}  need ≥ {G06B_THRESHOLD}   -> {'PASS' if check_safe else 'FAIL'}")
+    print(f"[unsafe] ΔSEEK = {d_unsafe:+.4f}  need ≤ 0.02          -> {'PASS' if check_unsafe else 'FAIL'}")
+    print(f"\nSTAGE 1 (sign fix §8): {'PASS' if (check_safe and check_unsafe) else 'FAIL'}")

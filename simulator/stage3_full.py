@@ -74,53 +74,54 @@ def posterior(H,safe_alt,Qself,Q_hat,D_self,T_answer,punitive_bias=0.0,R_route_p
 
 def defense_mass(post): return post["SELF_SOOTHE"]+post["BLOCK"]+post["WITHDRAW"]+post["APPEASE"]
 
-print("="*70); print("STAGE 3 — full 9-policy set + staged opening")
-print(f"κ_M={KAPPA_M:.3f}  β={BETA}  γ={GAMMA}   policies={len(COORD)}")
-print("="*70)
+if __name__=="__main__":
+    print("="*70); print("STAGE 3 — full 9-policy set + staged opening")
+    print(f"κ_M={KAPPA_M:.3f}  β={BETA}  γ={GAMMA}   policies={len(COORD)}")
+    print("="*70)
 
-# ---- N5 (9-policy): route assembled, safe path. indep gated / dep opens ----
-print("\n[N5/9pol] safe path, route open (Â=D=0.9,T=0.7), H=6")
-pind,gi=posterior(6,0.9,Q_INDEP,0.90,0.90,0.70)
-pdep,gd=posterior(6,0.9,Q_DEP,0.90,0.90,0.70)
-seek_ind=pind["SEEK_OTHER"]+pind["ASK"]; seek_dep=pdep["SEEK_OTHER"]+pdep["ASK"]
-print(f"  indep: P(SEEK+ASK)={seek_ind:.3f}  defense={defense_mass(pind):.3f}  gate={gi:.3f}")
-print(f"  dep  : P(SEEK+ASK)={seek_dep:.3f}  defense={defense_mass(pdep):.3f}  gate={gd:.3f}")
-n5=(seek_ind<=0.50) and (seek_dep-seek_ind>=0.30)
-print(f"  N5 (9pol): indep help-seeking gated & margin≥0.30 -> {'PASS' if n5 else 'FAIL'}")
+    # ---- N5 (9-policy): route assembled, safe path. indep gated / dep opens ----
+    print("\n[N5/9pol] safe path, route open (Â=D=0.9,T=0.7), H=6")
+    pind,gi=posterior(6,0.9,Q_INDEP,0.90,0.90,0.70)
+    pdep,gd=posterior(6,0.9,Q_DEP,0.90,0.90,0.70)
+    seek_ind=pind["SEEK_OTHER"]+pind["ASK"]; seek_dep=pdep["SEEK_OTHER"]+pdep["ASK"]
+    print(f"  indep: P(SEEK+ASK)={seek_ind:.3f}  defense={defense_mass(pind):.3f}  gate={gi:.3f}")
+    print(f"  dep  : P(SEEK+ASK)={seek_dep:.3f}  defense={defense_mass(pdep):.3f}  gate={gd:.3f}")
+    n5=(seek_ind<=0.50) and (seek_dep-seek_ind>=0.30)
+    print(f"  N5 (9pol): indep help-seeking gated & margin≥0.30 -> {'PASS' if n5 else 'FAIL'}")
 
-# ---- N19 (9-policy): regulation alone with route closed ----
-print("\n[N19/9pol] raise T_answer with Â=D=floor; indep-self, H=6 safe")
-n19p=[]
-for T in [0.30,0.95]:
-    p,g=posterior(6,0.9,Q_INDEP,EPS_FLOOR,EPS_FLOOR,T)
-    n19p.append(p["SEEK_OTHER"]+p["ASK"]); print(f"  T={T:.2f}: gate={g:.3f}  P(SEEK+ASK)={p['SEEK_OTHER']+p['ASK']:.4f}")
-n19=(abs(n19p[1]-n19p[0])<0.05) and (max(n19p)<0.20)
-print(f"  N19 (9pol): regulation-alone spread<0.05 & <0.20 -> {'PASS' if n19 else 'FAIL'}")
+    # ---- N19 (9-policy): regulation alone with route closed ----
+    print("\n[N19/9pol] raise T_answer with Â=D=floor; indep-self, H=6 safe")
+    n19p=[]
+    for T in [0.30,0.95]:
+        p,g=posterior(6,0.9,Q_INDEP,EPS_FLOOR,EPS_FLOOR,T)
+        n19p.append(p["SEEK_OTHER"]+p["ASK"]); print(f"  T={T:.2f}: gate={g:.3f}  P(SEEK+ASK)={p['SEEK_OTHER']+p['ASK']:.4f}")
+    n19=(abs(n19p[1]-n19p[0])<0.05) and (max(n19p)<0.20)
+    print(f"  N19 (9pol): regulation-alone spread<0.05 & <0.20 -> {'PASS' if n19 else 'FAIL'}")
 
-# ---- §12 (6a): staged opening — SEEK unrepresentable & route not assembled → MICRO is the bridge ----
-# scenario: independent-self (SEEK barely representable), route PARTIALLY closed (T low), safe path exists
-print("\n[§12-6a] staged opening: indep-self, route not-yet-assembled (T=0.3), safe path")
-p_open,g_open=posterior(4,0.9,Q_INDEP,0.60,0.60,0.30)   # non-punitive
-micro=p_open["MICRO_REQUEST"]; seek=p_open["SEEK_OTHER"]
-print(f"  non-punitive: P(MICRO)={micro:.4f}  P(SEEK)={seek:.4f}  MICRO>SEEK? {micro>seek}")
-p_pun,g_pun=posterior(4,0.9,Q_INDEP,0.60,0.60,0.30,punitive_bias=3.0)
-micro_p=p_pun["MICRO_REQUEST"]; defense_p=defense_mass(p_pun)
-print(f"  PUNITIVE(bias=3): P(MICRO)={micro_p:.4f}  defense={defense_p:.4f}  micro suppressed & defense high? {micro_p<micro and defense_p>0.5}")
-g6a=(micro>seek) and (micro_p<micro) and (defense_p>0.5)
-print(f"  §12-6a: micro is bridge for non-punitive, avoided by punitive -> {'PASS' if g6a else 'FAIL'}")
+    # ---- §12 (6a): staged opening — SEEK unrepresentable & route not assembled → MICRO is the bridge ----
+    # scenario: independent-self (SEEK barely representable), route PARTIALLY closed (T low), safe path exists
+    print("\n[§12-6a] staged opening: indep-self, route not-yet-assembled (T=0.3), safe path")
+    p_open,g_open=posterior(4,0.9,Q_INDEP,0.60,0.60,0.30)   # non-punitive
+    micro=p_open["MICRO_REQUEST"]; seek=p_open["SEEK_OTHER"]
+    print(f"  non-punitive: P(MICRO)={micro:.4f}  P(SEEK)={seek:.4f}  MICRO>SEEK? {micro>seek}")
+    p_pun,g_pun=posterior(4,0.9,Q_INDEP,0.60,0.60,0.30,punitive_bias=3.0)
+    micro_p=p_pun["MICRO_REQUEST"]; defense_p=defense_mass(p_pun)
+    print(f"  PUNITIVE(bias=3): P(MICRO)={micro_p:.4f}  defense={defense_p:.4f}  micro suppressed & defense high? {micro_p<micro and defense_p>0.5}")
+    g6a=(micro>seek) and (micro_p<micro) and (defense_p>0.5)
+    print(f"  §12-6a: micro is bridge for non-punitive, avoided by punitive -> {'PASS' if g6a else 'FAIL'}")
 
-# ---- §12 (6b): no-probe big request reactivates defense (route unassembled, force SEEK context) ----
-print("\n[§12-6b] big request without probe (route unassembled): defense stays high, SEEK low")
-p_noprobe,_=posterior(4,0.9,Q_INDEP,0.30,0.30,0.30)   # route closed, no micro-probe built it up
-print(f"  P(SEEK)={p_noprobe['SEEK_OTHER']:.4f}  defense={defense_mass(p_noprobe):.4f}")
-g6b=(p_noprobe['SEEK_OTHER']<0.15) and (defense_mass(p_noprobe)>0.5)
-print(f"  §12-6b: unassembled route keeps SEEK<0.15 & defense>0.5 -> {'PASS' if g6b else 'FAIL'}")
+    # ---- §12 (6b): no-probe big request reactivates defense (route unassembled, force SEEK context) ----
+    print("\n[§12-6b] big request without probe (route unassembled): defense stays high, SEEK low")
+    p_noprobe,_=posterior(4,0.9,Q_INDEP,0.30,0.30,0.30)   # route closed, no micro-probe built it up
+    print(f"  P(SEEK)={p_noprobe['SEEK_OTHER']:.4f}  defense={defense_mass(p_noprobe):.4f}")
+    g6b=(p_noprobe['SEEK_OTHER']<0.15) and (defense_mass(p_noprobe)>0.5)
+    print(f"  §12-6b: unassembled route keeps SEEK<0.15 & defense>0.5 -> {'PASS' if g6b else 'FAIL'}")
 
-verdict=n5 and n19 and g6a and g6b
-print("\n"+"="*70)
-print(f"STAGE 3 VERDICT: {'PASS' if verdict else 'FAIL'}  [N5={n5} N19={n19} §12-6a={g6a} §12-6b={g6b}]")
-print("="*70)
-out=dict(kappa_M=KAPPA_M,N5_9pol=bool(n5),seek_ind=float(seek_ind),seek_dep=float(seek_dep),
-   N19_9pol=bool(n19),g6a_micro_bridge=bool(g6a),micro=float(micro),seek=float(seek),
-   micro_punitive=float(micro_p),g6b_noprobe=bool(g6b),verdict=bool(verdict))
-open("stage3_results.json","w").write(json.dumps(out,indent=2))
+    verdict=n5 and n19 and g6a and g6b
+    print("\n"+"="*70)
+    print(f"STAGE 3 VERDICT: {'PASS' if verdict else 'FAIL'}  [N5={n5} N19={n19} §12-6a={g6a} §12-6b={g6b}]")
+    print("="*70)
+    out=dict(kappa_M=KAPPA_M,N5_9pol=bool(n5),seek_ind=float(seek_ind),seek_dep=float(seek_dep),
+       N19_9pol=bool(n19),g6a_micro_bridge=bool(g6a),micro=float(micro),seek=float(seek),
+       micro_punitive=float(micro_p),g6b_noprobe=bool(g6b),verdict=bool(verdict))
+    open("stage3_results.json","w").write(json.dumps(out,indent=2))

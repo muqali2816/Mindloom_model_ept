@@ -63,46 +63,47 @@ FAMS=["EPT_RC","BLOCKING","REGULATION_ONLY","INTEROCEPTIVE","FREQ_ONLY"]
 C={f:contrasts(f) for f in FAMS}
 EPT_TARGET=np.array([1,0,0,0,1])   # thesis-derived
 
-print("="*76); print("STAGE 5b — recovery families via real ablations")
-print("="*76)
-print(f"\n{'family':>16} | {'c_rep':>7}{'c_reg':>7}{'c_world':>8}{'c_src':>7}{'c_micro':>8} | sign")
-for f in FAMS:
-    print(f"{f:>16} | "+"".join(f"{x:>7.3f}" if i!=2 else f"{x:>8.3f}" for i,x in enumerate(C[f]))+f" | {sign(C[f]).tolist()}")
-ept_self=(sign(C['EPT_RC'])==EPT_TARGET).all()
-print(f"\nEPT reproduces thesis-derived sign {EPT_TARGET.tolist()}? {ept_self}")
+if __name__=="__main__":
+    print("="*76); print("STAGE 5b — recovery families via real ablations")
+    print("="*76)
+    print(f"\n{'family':>16} | {'c_rep':>7}{'c_reg':>7}{'c_world':>8}{'c_src':>7}{'c_micro':>8} | sign")
+    for f in FAMS:
+        print(f"{f:>16} | "+"".join(f"{x:>7.3f}" if i!=2 else f"{x:>8.3f}" for i,x in enumerate(C[f]))+f" | {sign(C[f]).tolist()}")
+    ept_self=(sign(C['EPT_RC'])==EPT_TARGET).all()
+    print(f"\nEPT reproduces thesis-derived sign {EPT_TARGET.tolist()}? {ept_self}")
 
-# N11a pure
-pure=[f for f in FAMS if f!='EPT_RC' and (sign(C[f])==EPT_TARGET).all()]
-n11a=len(pure)==0
-print(f"[N11a] pure competing families matching EPT sign: {pure or 'none'} -> {'PASS' if n11a else 'FAIL'}")
+    # N11a pure
+    pure=[f for f in FAMS if f!='EPT_RC' and (sign(C[f])==EPT_TARGET).all()]
+    n11a=len(pure)==0
+    print(f"[N11a] pure competing families matching EPT sign: {pure or 'none'} -> {'PASS' if n11a else 'FAIL'}")
 
-# N11b mixtures of NON-EPT families
-Mmat=np.array([C[f] for f in FAMS if f!='EPT_RC'])
-rng=np.random.default_rng(20260721); W=rng.dirichlet(np.ones(len(Mmat)),size=300000); mix=W@Mmat
-ms=np.where(mix>=0.05,1,np.where(mix<=-0.05,-1,0)); match=(ms==EPT_TARGET).all(1); nmatch=int(match.sum())
-n11b=nmatch==0
-print(f"[N11b] convex mixtures (300000) reproducing EPT sign: {nmatch} -> {'PASS' if n11b else 'FAIL'}")
-print("       per-coord mixture range (why it cannot):")
-for k,lab in enumerate(labels):
-    req={0:'+',1:'0',2:'0',3:'0',4:'+'}[k]
-    print(f"         {lab:>8} req '{req}': [{mix[:,k].min():+.3f},{mix[:,k].max():+.3f}]")
+    # N11b mixtures of NON-EPT families
+    Mmat=np.array([C[f] for f in FAMS if f!='EPT_RC'])
+    rng=np.random.default_rng(20260721); W=rng.dirichlet(np.ones(len(Mmat)),size=300000); mix=W@Mmat
+    ms=np.where(mix>=0.05,1,np.where(mix<=-0.05,-1,0)); match=(ms==EPT_TARGET).all(1); nmatch=int(match.sum())
+    n11b=nmatch==0
+    print(f"[N11b] convex mixtures (300000) reproducing EPT sign: {nmatch} -> {'PASS' if n11b else 'FAIL'}")
+    print("       per-coord mixture range (why it cannot):")
+    for k,lab in enumerate(labels):
+        req={0:'+',1:'0',2:'0',3:'0',4:'+'}[k]
+        print(f"         {lab:>8} req '{req}': [{mix[:,k].min():+.3f},{mix[:,k].max():+.3f}]")
 
-# N12 recovery under noise — MAGNITUDE nearest-template (not sign), realistic
-templates={f:C[f] for f in FAMS}
-def classify(v): return min(templates,key=lambda t:np.abs(templates[t]-v).sum())
-for sd in [0.02,0.05,0.08]:
-    rng=np.random.default_rng(1); ok=0;N=2000
-    for _ in range(N):
-        v=C['EPT_RC']+rng.normal(0,sd,5)
-        ok+= classify(v)=='EPT_RC'
-    acc=ok/N; print(f"[N12] noise sd={sd:.2f}: EPT recovery (magnitude classifier) = {acc:.3f}")
-    if sd==0.05: n12_acc=acc
-n12=n12_acc>=0.80
-verdict=ept_self and n11a and n11b and n12
-print("\n"+"="*76)
-print(f"STAGE 5b VERDICT: {'PASS' if verdict else 'FAIL'}  [EPT_self={ept_self} N11a={n11a} N11b={n11b} N12={n12}]")
-print("="*76)
-out=dict(contrasts={f:C[f].tolist() for f in FAMS},signs={f:sign(C[f]).tolist() for f in FAMS},
-  ept_target=EPT_TARGET.tolist(),ept_self=bool(ept_self),N11a=bool(n11a),N11a_hits=pure,
-  N11b_matches=nmatch,N11b=bool(n11b),N12_acc_sd05=float(n12_acc),N12=bool(n12),verdict=bool(verdict))
-open("stage5b_results.json","w").write(json.dumps(out,indent=2))
+    # N12 recovery under noise — MAGNITUDE nearest-template (not sign), realistic
+    templates={f:C[f] for f in FAMS}
+    def classify(v): return min(templates,key=lambda t:np.abs(templates[t]-v).sum())
+    for sd in [0.02,0.05,0.08]:
+        rng=np.random.default_rng(1); ok=0;N=2000
+        for _ in range(N):
+            v=C['EPT_RC']+rng.normal(0,sd,5)
+            ok+= classify(v)=='EPT_RC'
+        acc=ok/N; print(f"[N12] noise sd={sd:.2f}: EPT recovery (magnitude classifier) = {acc:.3f}")
+        if sd==0.05: n12_acc=acc
+    n12=n12_acc>=0.80
+    verdict=ept_self and n11a and n11b and n12
+    print("\n"+"="*76)
+    print(f"STAGE 5b VERDICT: {'PASS' if verdict else 'FAIL'}  [EPT_self={ept_self} N11a={n11a} N11b={n11b} N12={n12}]")
+    print("="*76)
+    out=dict(contrasts={f:C[f].tolist() for f in FAMS},signs={f:sign(C[f]).tolist() for f in FAMS},
+      ept_target=EPT_TARGET.tolist(),ept_self=bool(ept_self),N11a=bool(n11a),N11a_hits=pure,
+      N11b_matches=nmatch,N11b=bool(n11b),N12_acc_sd05=float(n12_acc),N12=bool(n12),verdict=bool(verdict))
+    open("stage5b_results.json","w").write(json.dumps(out,indent=2))

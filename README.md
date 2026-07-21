@@ -1,4 +1,4 @@
-# MINDLOOM EPT-RC v0.4 — Policy-Space Accessibility Simulator
+# MINDLOOM EPT-RC v0.4.1 — Policy-Space Accessibility Simulator
 
 Reference implementation and staged crash-test for the EPT-RC v0.4 model
 (Endogenous Protective Theory — Recovery Core, policy-space accessibility layer).
@@ -90,7 +90,7 @@ writes `results/run_all_summary.json`.
 | 4  | `stage4_developmental.py` | **PASS**  | Four rearing environments produce distinct M-maps (not just action frequencies). |
 | 5b | `stage5b_families.py`     | **FAIL (boundary)** | The adult 5-manipulation battery does NOT separate EPT-RC from interoceptive-deficit (Lin 2025's 9th family). A predicted theoretical hole materializing. |
 | 5c | `stage5c_v2_hysteresis.py` | **PASS**  | Recovery-trajectory **hysteresis** (relaxation dynamics) separates the two families. EPT loop +0.53, INTERO 0.00. Decisive control **C7** (relaxation-isolating, threshold derived from ratchet null): signal −0.042 vs derived threshold 0.006 (z≈−21, hysteresis not ratchet); C6 spread 0.125; all C1–C10 pass. Supersedes v1 `stage5c_hysteresis.py` (ratchet — retained for provenance, still SHA-checked). |
-| 6  | `stage6_battery.py`       | **FAIL (pre-registered conjunction; 2/3 subgates pass)** | The gate is N-FAM ∧ N-OP ∧ N-OOD. N-FAM PASS **only with the hysteresis feature** (0.65→0.85); N-OOD PASS (0.99); **N-OP operator recovery FAIL** (0.588 single-agent here; the load-bearing population run in `stage6b_operator.py` is worse, 0.487) — the failing subgate. Reported as a boundary + clinical prediction (§18), not a clean pass. |
+| 6  | `stage6_battery.py`       | **FAIL (pre-registered conjunction; 2/3 subgates pass)** | The gate is N-FAM ∧ N-OP ∧ N-OOD. N-FAM PASS **only with the hysteresis feature** (0.65→0.85); N-OOD PASS (0.99); **N-OP operator recovery FAIL** (0.588 single-agent here; the load-bearing population run in `stage6b_operator.py` is worse, 0.472 after the v0.4.1 Q-normalization fix) — the failing subgate. Reported as a boundary + clinical prediction (§18), not a clean pass. |
 | 6b | `stage6b_operator.py`     | **FAIL (boundary)** | Operator recovery collapses (0.49 population): the accessibility gate compresses 4/5 interventions into one scalar. v0.3b operator-identifiability is not inherited — reported as boundary AND clinical prediction. |
 | 7  | `stage7_regression.py`    | **PASS (subset)** | Regression of the v0.4-implemented behaviors: the v0.3b G06 failure is fixed; regulation/anti-saturation/emergence preserved. 12 behavioral gates marked pending (see below). |
 | port | `port_v03b_reimpl.py`   | **STRUCTURAL** | Clean-room 108-state POMDP reimplementation (§1). Structural invariants converge (G00 normalization, G08 missingness, G04 conflict-gate). G14 (symmetric-precision target-specificity) is **spec-underdetermined and reclassified behavioral-pending** — it diverges (0.012 vs frozen ~0) and is NOT claimed as a converged structural gate. |
@@ -150,11 +150,44 @@ v1 is superseded but retained. Older text below refers to the earlier disconfirm
 evidence sweep; gates N20/N21 that were derived from observed trajectories are labeled
 *post-hoc / exploratory*, not pre-registered. See the paper's Methods and `PROVENANCE.json`.
 
+## v0.4.1 — engineering & honesty release (no theory change)
+
+v0.4.1 responds to an independent audit that (correctly) classified the package as a
+*"reduced-form computational proof of concept with informative negative gates."* It repairs
+engineering and honesty, **without changing any frozen scientific constant or verdict**:
+
+- **Fail-closed orchestrator.** `run_all.py` aborts (exit 2) on any frozen-SHA mismatch, parses
+  each stage's own verdict, compares it to the pre-registered expectation, and exits non-zero
+  (exit 1) if any stage diverges or errors. Per-stage logs land in `results/logs/`.
+- **No import side-effects.** Every stage's experiment is under a `__main__` guard, so importing a
+  stage (as later stages do) yields its functions with zero stdout and zero file writes.
+- **Probability hygiene.** Simplex projection is applied **before** any `M`/`D_JS` (Stage 6/6b —
+  previously `c_rep` fed sums up to 1.265 into `D_JS`; the only numeric effect is Stage 6b
+  population BA 0.487→**0.472**, still a FAIL). Stage 4's A2 gate is now **individual-level**
+  (was min-of-means) with a floor-preserving projection.
+- **Honest floors and scope.** The M "floor" is documented as a **prototype** floor: κ_M is
+  calibrated on the worst prototype, and ~3% of individual readouts dip to ≈0.037 (never near 0).
+  Stage 2b's N5 gate is scoped to **H ≤ 6** and now prints the far-horizon erosion explicitly.
+- **Environment pinned.** `pyproject.toml` + `requirements.txt` pin Python 3.11 / NumPy 2.4.6;
+  verdicts are stable across nearby versions (a population summary may drift at the 3rd decimal).
+- **Tests.** `tests/test_v041.py` (run `pytest -q`) guards normalization, floors, no-world-truth,
+  enumeration multiplicity, determinism, schema, and the SHA manifest.
+- **Boundaries named, not patched.** `docs/KNOWN_BOUNDARIES.md` states, in the model's own terms,
+  what the reduced form does **not** establish (B1–B9) and what a v0.5 redesign must add. Read it
+  before citing any recovery accuracy as an identifiability result.
+
 ## Layout
 
 ```
 mindloom_ept_rc_simulator/
-├── run_all.py                    # orchestrator: SHA-verify + run all stages
+├── run_all.py                    # fail-closed orchestrator: SHA-verify + run all stages
+├── pyproject.toml                # pinned env (py3.11 / numpy 2.4.6) + metadata
+├── requirements.txt
+├── LICENSE                       # MIT (full text)
+├── docs/
+│   └── KNOWN_BOUNDARIES.md       # what the reduced form does NOT establish (B1–B9)
+├── tests/
+│   └── test_v041.py              # property tests (pytest -q)
 ├── simulator/                    # frozen stage scripts (do not edit — SHAs are checked)
 │   ├── horizon_sanity_v04.py
 │   ├── stage2_representability.py … stage7_regression.py
@@ -162,7 +195,7 @@ mindloom_ept_rc_simulator/
 ├── frozen_v03b_reference/        # v0.3b Model base outputs the paper cites (S1 first probe)
 │   ├── gate_results.csv
 │   └── provenance.json
-└── results/                      # written by run_all.py
+└── results/                      # written by run_all.py (+ results/logs/ per-stage output)
 ```
 
 ## Citation

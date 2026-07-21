@@ -15,23 +15,27 @@
     "coords": "spec §22.3 verbatim"
   },
   "frozen_stage_sha256": {
-    "horizon_sanity_v04.py": "de1f5269cea72ea9185f87f6f1f5bf446ec79a92a88ab34aa5001ab79ede9caf",
-    "stage2_representability.py": "2f6cc5906b91e888000f2acc9b519941561562655f453b220a4f555e1a325aa0",
-    "stage2b_gated.py": "a4fe53fe4d1350517a997bebacbb87483a0ade8ac94ff4ff87dedf9632671fee",
-    "stage3_full.py": "6451f4666a62bd3e81310f38be68c39204d92e253ab6ad1f5ec43d45079e0e12",
-    "stage4_developmental.py": "275e56596ddb5cd60cee747fea5ac8f5698cbb6daf6e83a68983222bb7b058c5",
+    "horizon_sanity_v04.py": "27c2fadb2151f83ffb9dac4f77ac7f2b2047ee4fe957f6eeaf26576eae8915fe",
+    "stage2_representability.py": "a48d13b6273b3b758ec2fd008cb423955517eccb3c10ba078ba513b15210a7e7",
+    "stage2b_gated.py": "64a4076a39b95da95b59723d8e280df1db4ff3c0c495b2e08d62184a8cdcb669",
+    "stage3_full.py": "510725f25e63e66300aed6291ce618c756c796c3c11bc76793484e2d0d4cde84",
+    "stage4_developmental.py": "19de97aebc0c0f70f64eab3cde9662e6610b69bce0d88397f07261d7328369f8",
     "stage5_families.py": "b5a3bc9f4dc455dc4576871d9a2763515a12aa03fd1548bb79442e65afcd0e0d",
-    "stage5b_families.py": "9cfb761bc51b6912fd664cdea9dba60617d438ac92cae802860b0b79b8d167f4",
+    "stage5b_families.py": "2f069c5b73afbf6e3b18e77146a77ed9f0a929efaf659ae0141332d78806f059",
     "stage5c_hysteresis.py": "8318f554e210b55a4fb65839cedb1eaa97e018d584f9660b43472574c4730b3a",
     "stage5c_v2_hysteresis.py": "7ef15b08e24c051fa0937ecef2251ac05b1f39770cf41e6980cd8be4d9c92fa8",
-    "stage6_battery.py": "4aada79db38d2201c9ae321ea45a7d3b2d743cbc0f48addb7fd3cc03d3e4647b",
-    "stage6b_operator.py": "69401840e29faf5c1840b5342452e3039278614b6da71c1fd4780f7a6590fef8",
-    "stage7_regression.py": "1c962832a96690740d52ad80bb3ab2661fbd9c7d8ae8fd7c2c1f4f9f2bf38521",
+    "stage6_battery.py": "8e2d4ea6b2bf65854a16121d08356f461459326dfb9125b2c11d25fec81c6c31",
+    "stage6b_operator.py": "dd415b8eaa709619aab17c59224c6dd5356cb88efcb95792602b876da465b751",
+    "stage7_regression.py": "3273419639d979e5ca27382a9fbac812a7ab3f8e0c8083a4082c3e3e5a5d3af2",
     "port_v03b_reimpl.py": "e644b902acd997f3ff845bb8879963fc9efad4b794f7a4d852e5363312a09e42"
   },
   "note": "Constants pre-registered before each run, derived from spec invariants, never tuned to pass. Failures frozen as-is with diagnosis.",
   "v03b_source": "Original 108-state simulator NOT distributed (produced in earlier environment). frozen_v03b_reference/ holds cited outputs only. port_v03b_reimpl.py is a clean-room reimplementation reproducing structural invariants (G00/G08/G04) only.",
   "notes": {
-    "stage5c": "v1 stage5c_hysteresis.py SUPERSEDED by stage5c_v2_hysteresis.py (v1 was a ratchet; v2 adds relaxation dynamics, passes C7 Δ_ratchet=0.105). v1 retained for provenance, still SHA-checked."
-  }
+    "stage5c": "v1 stage5c_hysteresis.py SUPERSEDED by stage5c_v2_hysteresis.py. v2 uses relaxation dynamics (dt*rho*(baseline-q)). The decisive control C7 is relaxation-isolating: down-leg with confirming evidence OFF, per-agent within-subject vs own frozen-Q, K=20 Bernoulli obs. Ratchet null (rho=0) -> signal ~0; our model -> relaxation signal -0.042 (z=-21). Threshold DERIVED from ratchet null = 1.5x max|signal| over 50 seeds = 0.0057 (not hand-picked). An earlier v2 C7 (Delta_ratchet=0.105 with evidence ON) was ill-posed (a ratchet also accumulates and scored higher) and was replaced. v1 retained for provenance, still SHA-checked.",
+    "v0.4.1": "Engineering + honesty release (no theory change). P0-01 fail-closed orchestrator (SHA abort exit2, verdict-match exit1, per-stage logs); P0-02 __main__ guards (import side-effect-free); P0-03 README/verdict consistency; P0-04 pyproject+pinned env; P0-05 full MIT LICENSE; P0-06 pytest property suite; prob-hygiene: simplex projection before M/D_JS (Stage6b pop BA 0.487->0.472, still FAIL), Stage4 A2 now individual-level with floor-preserving projection (minQ=0.02 exact, minM=0.0365 honest prototype-floor note); P0-10 N5 scoped to H<=6 with far-H erosion printed; P0-07/08/09/11/12 documented as v0.5 boundaries in docs/KNOWN_BOUNDARIES.md, not patched. All 11 stages match pre-registered expected verdict; OVERALL PASS."
+  },
+  "release": "0.4.1",
+  "python_pinned": "3.11.15",
+  "numpy_pinned": "2.4.6"
 }

@@ -1,3 +1,4 @@
 __pycache__/
 *.pyc
 results/run_all_summary.json
+results/logs/

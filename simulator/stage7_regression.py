@@ -43,52 +43,54 @@ def pseek_H(H,safe,Q): p,_=s3.posterior(H,safe,Q,Q_hat=0.6,D_self=0.6,T_answer=0
 dsafe = pseek_H(6,0.9,Q_DEP)-pseek_H(1,0.9,Q_DEP)
 dunsafe = pseek_H(6,0.1,Q_DEP)-pseek_H(1,0.1,Q_DEP)
 rg06 = (dsafe>=0.05) and (dunsafe<=0.02)
-print(f"\n[R-G06 horizon] ΔP(SEEK|safe,H1→6)={dsafe:+.4f} (need≥+0.05) ; ΔP(SEEK|unsafe)={dunsafe:+.4f} (need≤+0.02)")
-print(f"   v0.3b was FAIL(0.011); v0.4 -> {'PASS (fixed)' if rg06 else 'FAIL'}")
 
-# R-G05: regulation/safe shift — defense decreases monotonically in T_answer
-Ts=[0.2,0.4,0.6,0.8,0.95]
-defs=[s3.defense_mass(s3.posterior(4,0.9,Q_DEP,Q_hat=0.6,D_self=0.6,T_answer=t)[0]) for t in Ts]
-mono = all(defs[i+1]<defs[i] for i in range(len(defs)-1))
-rg05 = mono
-print(f"\n[R-G05 regulation] defense vs T_answer {['%.3f'%d for d in defs]}")
-print(f"   strictly decreasing? {mono} -> {'PASS' if rg05 else 'FAIL'}")
+if __name__=="__main__":
+    print(f"\n[R-G06 horizon] ΔP(SEEK|safe,H1→6)={dsafe:+.4f} (need≥+0.05) ; ΔP(SEEK|unsafe)={dunsafe:+.4f} (need≤+0.02)")
+    print(f"   v0.3b was FAIL(0.011); v0.4 -> {'PASS (fixed)' if rg06 else 'FAIL'}")
 
-# R-N13: anti-saturation across a grid
-grid_def=[]; grid_seek=[]
-for H in [1,2,4,6]:
-    for safe in [0.1,0.3,0.5,0.7,0.9]:
-        for Q in [Q_IND,Q_DEP,np.array([0.4,0.4,0.2])]:
-            for T in [0.3,0.6,0.9]:
-                p,_=s3.posterior(H,safe,Q,Q_hat=0.5,D_self=0.5,T_answer=T)
-                grid_def.append(s3.defense_mass(p)); grid_seek.append(pSEEK(p))
-grid_def=np.array(grid_def); grid_seek=np.array(grid_seek)
-frac_def=np.mean((grid_def>=0.1)&(grid_def<=0.9)); frac_seek=np.mean((grid_seek>=0.1)&(grid_seek<=0.9))
-rn13 = (frac_def>=0.30) and (frac_seek>=0.30)
-print(f"\n[R-N13 anti-saturation] in-band[0.1,0.9]: defense {frac_def:.2f}, SEEK {frac_seek:.2f} (need≥0.30 each, n={len(grid_def)})")
-print(f"   -> {'PASS' if rn13 else 'FAIL'}")
+    # R-G05: regulation/safe shift — defense decreases monotonically in T_answer
+    Ts=[0.2,0.4,0.6,0.8,0.95]
+    defs=[s3.defense_mass(s3.posterior(4,0.9,Q_DEP,Q_hat=0.6,D_self=0.6,T_answer=t)[0]) for t in Ts]
+    mono = all(defs[i+1]<defs[i] for i in range(len(defs)-1))
+    rg05 = mono
+    print(f"\n[R-G05 regulation] defense vs T_answer {['%.3f'%d for d in defs]}")
+    print(f"   strictly decreasing? {mono} -> {'PASS' if rg05 else 'FAIL'}")
 
-# R-N15: emergence of distinct M-maps (re-affirm Stage 4)
-env_Q={"Reliable":[0.054,0.80,0.145],"Unreliable_safe":[0.103,0.437,0.461],
-       "Punishing":[0.696,0.101,0.204],"Unpredictable":[0.406,0.391,0.203]}
-mseek={e:s3.M("SEEK_OTHER",np.array(q)) for e,q in env_Q.items()}
-vals=list(mseek.values()); spread=max(vals)-min(vals)
-rn15 = spread>=0.30
-print(f"\n[R-N15 emergence] M(SEEK) by env {{'{list(mseek)[0]}':{vals[0]:.3f}...}} spread={spread:.3f} (need≥0.30)")
-for e,v in mseek.items(): print(f"     {e:>16}: M(SEEK)={v:.3f}")
-print(f"   -> {'PASS' if rn15 else 'FAIL'}")
+    # R-N13: anti-saturation across a grid
+    grid_def=[]; grid_seek=[]
+    for H in [1,2,4,6]:
+        for safe in [0.1,0.3,0.5,0.7,0.9]:
+            for Q in [Q_IND,Q_DEP,np.array([0.4,0.4,0.2])]:
+                for T in [0.3,0.6,0.9]:
+                    p,_=s3.posterior(H,safe,Q,Q_hat=0.5,D_self=0.5,T_answer=T)
+                    grid_def.append(s3.defense_mass(p)); grid_seek.append(pSEEK(p))
+    grid_def=np.array(grid_def); grid_seek=np.array(grid_seek)
+    frac_def=np.mean((grid_def>=0.1)&(grid_def<=0.9)); frac_seek=np.mean((grid_seek>=0.1)&(grid_seek<=0.9))
+    rn13 = (frac_def>=0.30) and (frac_seek>=0.30)
+    print(f"\n[R-N13 anti-saturation] in-band[0.1,0.9]: defense {frac_def:.2f}, SEEK {frac_seek:.2f} (need≥0.30 each, n={len(grid_def)})")
+    print(f"   -> {'PASS' if rn13 else 'FAIL'}")
 
-verdict = rg06 and rg05 and rn13 and rn15
-print("\n"+"="*74)
-print(f"STAGE 7 REGRESSION (subset): R-G06={'P' if rg06 else 'F'} R-G05={'P' if rg05 else 'F'} R-N13={'P' if rn13 else 'F'} R-N15={'P' if rn15 else 'F'}")
-print(f"VERDICT (testable subset): {'PASS' if verdict else 'FAIL'}")
-print("NOTE: full 13-gate regression NOT run here — requires full v0.3b simulator (not in workspace).")
-print("="*74)
-out=dict(scope="v0.4 subset of frozen v0.3b behaviors; full simulator not in workspace",
-  R_G06=dict(dsafe=float(dsafe),dunsafe=float(dunsafe),v03b="FAIL 0.011",passed=bool(rg06),kind="improvement (v0.3b FAIL now fixed)"),
-  R_G05=dict(defense_vs_T=defs,monotone=bool(mono),v03b="PASS 0.993",passed=bool(rg05)),
-  R_N13=dict(frac_defense_inband=float(frac_def),frac_seek_inband=float(frac_seek),n=len(grid_def),passed=bool(rn13)),
-  R_N15=dict(mseek_by_env=mseek,spread=float(spread),v03b_analog="G01 0.992",passed=bool(rn15)),
-  not_testable_here=["G00","G01-full","G03","G04-full","G07","G08","G09","G10","G11","G12","G13","G14"],
-  verdict_subset=bool(verdict))
-open("stage7_results.json","w").write(json.dumps(out,indent=2,default=str))
+    # R-N15: emergence of distinct M-maps (re-affirm Stage 4)
+    env_Q={"Reliable":[0.054,0.80,0.145],"Unreliable_safe":[0.103,0.437,0.461],
+           "Punishing":[0.696,0.101,0.204],"Unpredictable":[0.406,0.391,0.203]}
+    mseek={e:s3.M("SEEK_OTHER",np.array(q)) for e,q in env_Q.items()}
+    vals=list(mseek.values()); spread=max(vals)-min(vals)
+    rn15 = spread>=0.30
+    print(f"\n[R-N15 emergence] M(SEEK) by env {{'{list(mseek)[0]}':{vals[0]:.3f}...}} spread={spread:.3f} (need≥0.30)")
+    for e,v in mseek.items(): print(f"     {e:>16}: M(SEEK)={v:.3f}")
+    print(f"   -> {'PASS' if rn15 else 'FAIL'}")
+
+    verdict = rg06 and rg05 and rn13 and rn15
+    print("\n"+"="*74)
+    print(f"STAGE 7 REGRESSION (subset): R-G06={'P' if rg06 else 'F'} R-G05={'P' if rg05 else 'F'} R-N13={'P' if rn13 else 'F'} R-N15={'P' if rn15 else 'F'}")
+    print(f"VERDICT (testable subset): {'PASS' if verdict else 'FAIL'}")
+    print("NOTE: full 13-gate regression NOT run here — requires full v0.3b simulator (not in workspace).")
+    print("="*74)
+    out=dict(scope="v0.4 subset of frozen v0.3b behaviors; full simulator not in workspace",
+      R_G06=dict(dsafe=float(dsafe),dunsafe=float(dunsafe),v03b="FAIL 0.011",passed=bool(rg06),kind="improvement (v0.3b FAIL now fixed)"),
+      R_G05=dict(defense_vs_T=defs,monotone=bool(mono),v03b="PASS 0.993",passed=bool(rg05)),
+      R_N13=dict(frac_defense_inband=float(frac_def),frac_seek_inband=float(frac_seek),n=len(grid_def),passed=bool(rn13)),
+      R_N15=dict(mseek_by_env=mseek,spread=float(spread),v03b_analog="G01 0.992",passed=bool(rn15)),
+      not_testable_here=["G00","G01-full","G03","G04-full","G07","G08","G09","G10","G11","G12","G13","G14"],
+      verdict_subset=bool(verdict))
+    open("stage7_results.json","w").write(json.dumps(out,indent=2,default=str))

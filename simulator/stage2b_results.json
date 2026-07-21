@@ -7,5 +7,12 @@
   "N5_gate": true,
   "N5_margin": true,
   "N13_minM": 0.05000000000000003,
-  "verdict": true
+  "verdict": true,
+  "N5_scope": "H<=6 (short-horizon gate); gate erodes at large H \u2014 v0.5 boundary",
+  "farH_P_seek_indep": {
+    "10": 0.1849662281747173,
+    "20": 0.4985119313440593,
+    "50": 0.988171679018629,
+    "100": 0.9999925767020444
+  }
 }

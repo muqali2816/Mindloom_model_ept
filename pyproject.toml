@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mindloom-ept-rc-simulator"
+version = "0.4.1"
+description = "Reduced-form policy-score simulator inspired by active inference: staged crash-test for the EPT-RC model of psychological defense"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = "==3.11.*"
+dependencies = [
+    "numpy==2.4.6",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7.0"]
+
+# Reproducibility note:
+#   The frozen results in results/ were produced under the environment below.
+#   Deterministic gates (seeded) reproduce bit-for-bit on this environment.
+#   Population summaries (e.g. Stage 6b balanced accuracy) can drift at the
+#   3rd decimal across NumPy minor versions without changing any verdict;
+#   see docs/KNOWN_BOUNDARIES.md. Pin exactly to reproduce the shipped numbers.
+[tool.mindloom.frozen_environment]
+python = "3.11.15"
+numpy = "2.4.6"
+os = "linux/darwin x86_64/arm64"
+seed = 20260721
+rng = "numpy.random.default_rng (PCG64)"
+tested_also_on = "python 3.13.5 / numpy 2.3.5 (verdicts identical; 6b BA 0.4845 vs 0.4875 packaged)"

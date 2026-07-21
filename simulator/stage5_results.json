@@ -1,0 +1,31 @@
+{
+  "ept_contrasts": {
+    "c_rep": 0.2914025079628516,
+    "c_reg": 0.0005232219230409188,
+    "c_world": 0.0005232219230409188,
+    "c_src": 0.0009460680661479842,
+    "c_micro": 0.4606581165356789
+  },
+  "ept_sign": [
+    1,
+    0,
+    0,
+    0,
+    1
+  ],
+  "target_sign": [
+    1,
+    0,
+    0,
+    1,
+    1
+  ],
+  "ept_selfmatch": false,
+  "N11a_pure_hits": [],
+  "N11a": true,
+  "N11b_mixture_matches": 0,
+  "N11b": true,
+  "N12_acc_sd05": 0.133,
+  "N12": false,
+  "verdict": false
+}
