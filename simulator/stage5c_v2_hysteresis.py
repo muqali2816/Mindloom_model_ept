@@ -30,7 +30,10 @@ FROZEN CONSTANTS (pre-registered as ranges before run; tied to prior stages):
   need ramp 0->3->0 step 0.25 (main); N_agents=500; seed=20260721
 FROZEN CRITERIA (do NOT tune to pass — audit invariant #5):
   main   : EPT loop area > 0.05  AND  INTERO loop area ≈ 0 (<0.05)
-  C7     : Δ_ratchet = max_t |downleg_actual - downleg_fixedQ@turningpoint| > 0.03  (else it's a ratchet -> STOP)
+  C7     : relaxation-isolating signal (down-leg with evidence OFF, per-agent vs own frozen-Q,
+           observed through K=20 Bernoulli trials). Threshold DERIVED from ratchet null (rho=0):
+           1.5x the worst |signal| over 50 seeds (~0.006). Hysteresis if signal < -threshold
+           (Q relaxes -> P(SEEK) drops below frozen). Ratchet/underpowered -> STOP. NOT hand-picked.
   C6     : loop area spread across steps {1.0,0.5,0.25,0.1,0.05} < 25% of the median
 """
 import numpy as np, json, importlib.util, io, contextlib
@@ -135,22 +138,55 @@ def run_ramp_INTERO(step=0.25):
 def loop_area(needs, up, dn):
     return float(np.trapezoid(dn-up, needs))
 
+def c7_relaxation_signal(rho=RHO, seed=SEED, step=0.25, K=20):
+    """RELAXATION-ISOLATING C7 (well-posed): build Q_turn on a normal up-leg, then run the
+    down-leg with confirming evidence SUPPRESSED (eta_pos=eta_neg=0), so ONLY the relaxation
+    term acts. Compare each agent's down-leg P(SEEK) to its OWN frozen-Q reference, observed
+    through K Bernoulli trials (finite-sample realism). Relaxation is a within-subject shift,
+    so the signal is measured PER AGENT then averaged.
+      ratchet  (rho=0)  -> Q frozen -> per-agent diff ~ 0 (this is the audit's Δ=0 signature)
+      hysteresis(rho>0) -> Q returns toward baseline -> P(SEEK) DROPS below frozen -> NEGATIVE
+    Returns (mean_signal, se) over the population."""
+    ups=np.arange(0,3.0001,step); dns=ups[::-1]; dt=step
+    rng=np.random.default_rng(seed)
+    Q=np.tile(BASELINE,(N_AGENTS,1)).astype(float)
+    for need in ups:
+        for i in range(N_AGENTS): Q[i],_=q_update(Q[i],need,rng,dt,rho)
+    Qturn=Q.copy(); per=np.zeros(N_AGENTS)
+    for i in range(N_AGENTS):
+        diffs=[]; qa=Q[i].copy()
+        for need in dns:
+            qa,ps=q_update(qa,need,rng,dt,rho,eta_pos=0.0,eta_neg=0.0)   # relaxation only
+            _,psf=q_update(Qturn[i],need,rng,dt,no_update=True)          # own frozen ref
+            oa=rng.binomial(K,min(max(ps,0),1))/K; of=rng.binomial(K,min(max(psf,0),1))/K
+            diffs.append(oa-of)
+        per[i]=np.mean(diffs)
+    return float(per.mean()), float(per.std(ddof=1)/np.sqrt(N_AGENTS))
+
 if __name__=="__main__":
     print("="*78); print("STAGE 5c v2 — HYSTERESIS (not ratchet) discriminator, EPT vs INTEROCEPTIVE"); print("="*78)
     R={}
 
-    # ---- C7 FIRST (blocking): does Q relax on the down-leg, or is the loop a ratchet? ----
+    # ---- C7 FIRST (blocking): hysteresis vs ratchet, via RELAXATION-ISOLATING signal ----
+    # NOTE: an earlier C7 compared the down-leg to fixed-Q WITH evidence still on; that is
+    # ill-posed — a ratchet also keeps accumulating, so it scored HIGHER than hysteresis.
+    # The correct test suppresses evidence on the down-leg and asks whether Q RETURNS to
+    # baseline. Threshold is DERIVED from the ratchet null (rho=0), not hand-picked.
     needs, up, dn, qturn, dn_fixed = run_ramp_EPT()
     main_area = loop_area(needs, up, dn)
-    delta_ratchet = float(np.max(np.abs(dn - dn_fixed)))
-    THRESH_RELAX = 0.03
-    c7 = delta_ratchet > THRESH_RELAX
-    print(f"\n[C7 ratchet-discriminating]  Δ_ratchet = max|downleg_actual − downleg_fixedQ| = {delta_ratchet:.4f}")
-    print(f"    down-leg actual  (need↑): {['%.3f'%x for x in dn][::3]}")
-    print(f"    down-leg fixed-Q (need↑): {['%.3f'%x for x in dn_fixed][::3]}")
-    print(f"    -> {'HYSTERESIS (Q relaxes on down-leg)' if c7 else 'RATCHET (Q frozen) — STOP'} "
-          f"[>{THRESH_RELAX} => {'PASS' if c7 else 'FAIL'}]")
-    R["C7_delta_ratchet"]=delta_ratchet; R["C7_pass"]=bool(c7); R["main_loop_area_EPT"]=main_area
+    # derive threshold: 1.5x the worst |signal| the ratchet null produces over 50 seeds
+    null=[c7_relaxation_signal(rho=0.0, seed=s)[0] for s in range(1,51)]
+    THRESH_RELAX=round(max(abs(x) for x in null)*1.5, 4)
+    sig, se = c7_relaxation_signal(rho=RHO, seed=SEED)
+    c7 = (sig < -THRESH_RELAX)   # hysteresis: relaxation drives P(SEEK) BELOW frozen ref
+    print(f"\n[C7 hysteresis-vs-ratchet, relaxation-isolating]")
+    print(f"    ratchet null (rho=0, 50 seeds): |max|={max(abs(x) for x in null):.4f} "
+          f"-> DERIVED threshold = 1.5x|max| = {THRESH_RELAX}")
+    print(f"    our model (rho={RHO}): relaxation signal = {sig:+.4f} (SE {se:.4f}, z={sig/se:+.1f})")
+    print(f"    -> {'HYSTERESIS (Q relaxes; signal below −threshold)' if c7 else 'RATCHET / underpowered — STOP'} "
+          f"[<-{THRESH_RELAX} => {'PASS' if c7 else 'FAIL'}]")
+    R["C7_relax_signal"]=sig; R["C7_relax_se"]=se; R["C7_null_max"]=max(abs(x) for x in null)
+    R["C7_pass"]=bool(c7); R["main_loop_area_EPT"]=main_area
 
     # ---- main discriminator ----
     _,iu,idn = run_ramp_INTERO(); intero_area = loop_area(*run_ramp_INTERO())
@@ -231,5 +267,7 @@ if __name__=="__main__":
     R["verdict"]=bool(verdict)
     R["frozen"]=dict(eta_pos=ETA_POS,eta_neg=ETA_NEG,rho=RHO,baseline=BASELINE.tolist(),
                      SAFE=0.9,H=H,floor=FLOORQ,N_agents=N_AGENTS,seed=SEED,
-                     thresh_loop=0.05,thresh_relax=THRESH_RELAX,thresh_c6_spread=0.25)
+                     thresh_loop=0.05,thresh_relax=THRESH_RELAX,thresh_c6_spread=0.25,
+                     thresh_relax_derivation="1.5x max|signal| of ratchet null (rho=0) over 50 seeds",
+                     C7_K_obs_per_agent=20)
     json.dump(R,open("stage5c_v2_results.json","w"),indent=2)

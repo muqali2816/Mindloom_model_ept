@@ -38,7 +38,7 @@ FROZEN_SHA={
  "stage5_families.py": "b5a3bc9f4dc455dc4576871d9a2763515a12aa03fd1548bb79442e65afcd0e0d",
  "stage5b_families.py": "9cfb761bc51b6912fd664cdea9dba60617d438ac92cae802860b0b79b8d167f4",
  "stage5c_hysteresis.py": "8318f554e210b55a4fb65839cedb1eaa97e018d584f9660b43472574c4730b3a",
- "stage5c_v2_hysteresis.py": "627813966850e1cac1261ceb7e86565c03f1712726d10f69ff138fafb7acfd56",
+ "stage5c_v2_hysteresis.py": "7ef15b08e24c051fa0937ecef2251ac05b1f39770cf41e6980cd8be4d9c92fa8",
  "stage6_battery.py": "4aada79db38d2201c9ae321ea45a7d3b2d743cbc0f48addb7fd3cc03d3e4647b",
  "stage6b_operator.py": "69401840e29faf5c1840b5342452e3039278614b6da71c1fd4780f7a6590fef8",
  "stage7_regression.py": "1c962832a96690740d52ad80bb3ab2661fbd9c7d8ae8fd7c2c1f4f9f2bf38521",

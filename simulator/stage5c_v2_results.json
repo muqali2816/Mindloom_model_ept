@@ -1,5 +1,7 @@
 {
-  "C7_delta_ratchet": 0.10485102746258435,
+  "C7_relax_signal": -0.041692307692307695,
+  "C7_relax_se": 0.001987217693912913,
+  "C7_null_max": 0.0038,
   "C7_pass": true,
   "main_loop_area_EPT": 0.5312040062255352,
   "intero_loop_area": 0.0,
@@ -64,7 +66,9 @@
     "N_agents": 500,
     "seed": 20260721,
     "thresh_loop": 0.05,
-    "thresh_relax": 0.03,
-    "thresh_c6_spread": 0.25
+    "thresh_relax": 0.0057,
+    "thresh_c6_spread": 0.25,
+    "thresh_relax_derivation": "1.5x max|signal| of ratchet null (rho=0) over 50 seeds",
+    "C7_K_obs_per_agent": 20
   }
 }

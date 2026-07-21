@@ -37,12 +37,20 @@ mechanism-twin. We show, honestly:
   — `Q(self)` moves under process-outcome evidence *and* relaxes toward a context baseline
   (`+ dt·ρ·(baseline − q)`), with evidence uptake faster than relaxation (η_pos=0.6 ≫ ρ=0.15).
   EPT-RC forms a loop (area +0.53); an interoceptive deficit has no protected self-node, so its
-  loop area is 0.00. The **decisive control (C7)** distinguishes hysteresis from a mere ratchet:
-  the down-leg must *differ* from a fixed-`Q(self)` reference (Δ_ratchet = 0.105 > 0.03), proving
-  `Q(self)` relaxes on the way down rather than merely accumulating. This matters because a
-  learning interoceptive model *also* accumulates — only a two-sided relaxation loop separates
-  the two. All ten controls C1–C10 pass (step-invariance, no-memory, ρ→∞, disconfirming sweep,
-  context re-entry, …).
+  loop area is 0.00. The **decisive control (C7)** distinguishes hysteresis from a mere ratchet,
+  because a *learning* interoceptive model also accumulates — a loop alone does not separate them.
+  C7 **isolates relaxation**: it re-runs the down-leg with confirming evidence switched off and
+  asks whether `Q(self)` *returns* toward baseline. Measured per agent (relaxation is
+  within-subject) through K=20 Bernoulli observations. A ratchet stays frozen (signal ≈ 0); our
+  model's `Q(self)` relaxes, dropping P(SEEK) below the frozen reference (**signal −0.042,
+  z ≈ −21**). The threshold is **derived from the ratchet null**, not hand-picked: 1.5× the worst
+  |signal| the null (ρ=0) produces over 50 seeds = **0.006**; the signal clears it ~7× and stays
+  clear across K ∈ {5,10,20,40}. All ten controls C1–C10 pass (step-invariance, no-memory, ρ→∞,
+  disconfirming sweep, context re-entry, …).
+
+  > An earlier v2 C7 compared the down-leg to a fixed-`Q` reference *with evidence still on*; that
+  > was ill-posed — a ratchet keeps accumulating too and scored *higher* than hysteresis. It was
+  > replaced by the relaxation-isolating, derived-threshold control described here.
 
   > **Note:** `stage5c_hysteresis.py` (v1) is **superseded**. Two audits showed its loop was a
   > *ratchet* (down-leg = fixed-`Q` reference, Δ=0), which does not separate EPT-RC from a
@@ -81,7 +89,7 @@ writes `results/run_all_summary.json`.
 | 3  | `stage3_full.py`          | **PASS**  | Full 9-policy set + staged opening. Finding: the MICRO_REQUEST bridge is **representability-locked** — opens only via a self-model (Q(self)) update, not regulation or belief. |
 | 4  | `stage4_developmental.py` | **PASS**  | Four rearing environments produce distinct M-maps (not just action frequencies). |
 | 5b | `stage5b_families.py`     | **FAIL (boundary)** | The adult 5-manipulation battery does NOT separate EPT-RC from interoceptive-deficit (Lin 2025's 9th family). A predicted theoretical hole materializing. |
-| 5c | `stage5c_v2_hysteresis.py` | **PASS**  | Recovery-trajectory **hysteresis** (relaxation dynamics) separates the two families. EPT loop +0.53, INTERO 0.00. Decisive control **C7** Δ_ratchet=0.105>0.03 (hysteresis, not ratchet); step-invariance C6 spread 0.125; all C1–C10 pass. Supersedes v1 `stage5c_hysteresis.py` (ratchet — retained for provenance, still SHA-checked). |
+| 5c | `stage5c_v2_hysteresis.py` | **PASS**  | Recovery-trajectory **hysteresis** (relaxation dynamics) separates the two families. EPT loop +0.53, INTERO 0.00. Decisive control **C7** (relaxation-isolating, threshold derived from ratchet null): signal −0.042 vs derived threshold 0.006 (z≈−21, hysteresis not ratchet); C6 spread 0.125; all C1–C10 pass. Supersedes v1 `stage5c_hysteresis.py` (ratchet — retained for provenance, still SHA-checked). |
 | 6  | `stage6_battery.py`       | **FAIL (pre-registered conjunction; 2/3 subgates pass)** | The gate is N-FAM ∧ N-OP ∧ N-OOD. N-FAM PASS **only with the hysteresis feature** (0.65→0.85); N-OOD PASS (0.99); **N-OP operator recovery FAIL** (0.588 single-agent here; the load-bearing population run in `stage6b_operator.py` is worse, 0.487) — the failing subgate. Reported as a boundary + clinical prediction (§18), not a clean pass. |
 | 6b | `stage6b_operator.py`     | **FAIL (boundary)** | Operator recovery collapses (0.49 population): the accessibility gate compresses 4/5 interventions into one scalar. v0.3b operator-identifiability is not inherited — reported as boundary AND clinical prediction. |
 | 7  | `stage7_regression.py`    | **PASS (subset)** | Regression of the v0.4-implemented behaviors: the v0.3b G06 failure is fixed; regulation/anti-saturation/emergence preserved. 12 behavioral gates marked pending (see below). |
