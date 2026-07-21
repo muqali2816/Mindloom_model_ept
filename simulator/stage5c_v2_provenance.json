@@ -1,0 +1,56 @@
+{
+  "stage": "5c v2 — hysteresis (not ratchet) discriminator, EPT vs INTEROCEPTIVE",
+  "supersedes": "stage5c_hysteresis.py (v1 was a ratchet; audits caught down-leg == fixed-Q, Δ=0)",
+  "code_sha256": "627813966850e1cac1261ceb7e86565c03f1712726d10f69ff138fafb7acfd56",
+  "frozen_constants": {
+    "eta_pos": 0.6,
+    "eta_neg": 0.6,
+    "rho": 0.15,
+    "baseline": [
+      0.9,
+      0.05,
+      0.05
+    ],
+    "SAFE": 0.9,
+    "H": 4,
+    "floor": 0.02,
+    "N_agents": 500,
+    "seed": 20260721,
+    "thresh_loop": 0.05,
+    "thresh_relax": 0.03,
+    "thresh_c6_spread": 0.25
+  },
+  "mandatory": {
+    "main_pass": true,
+    "C7_pass": true,
+    "C6_pass": true
+  },
+  "C7_delta_ratchet": 0.10485102746258435,
+  "C7_thresh_relax": 0.03,
+  "EPT_loop_area": 0.5312040062255352,
+  "INTERO_loop_area": 0.0,
+  "C6_step_areas": {
+    "1.0": 0.4799429064861195,
+    "0.5": 0.5329563053670391,
+    "0.25": 0.5312040062255352,
+    "0.1": 0.5465373933382044,
+    "0.05": 0.5363563075992853
+  },
+  "C6_spread": 0.12495299554852302,
+  "controls": {
+    "C7_pass": true,
+    "main_pass": true,
+    "C6_pass": true,
+    "C1_pass": true,
+    "C2_pass": true,
+    "C4_pass": true,
+    "C5_pass": true,
+    "C9_pass": true,
+    "C3_pass": true,
+    "C8_pass": true,
+    "C10_pass": true
+  },
+  "verdict": "PASS",
+  "smith_reframe": "Discriminator is now hysteresis-vs-ratchet measured by C7 (Δ_ratchet), not presence/absence of a loop. Prediction: Smith perception-only -> loop 0 (no self-state); Smith learning -> loop>0 but RATCHET (Δ_ratchet≈0, symmetric accumulation, no relaxation); EPT-RC -> loop>0 AND Δ_ratchet>0.03 (two-sided relaxation). C7 is the formal type-of-loop separator.",
+  "asymmetry_source": "eta_pos=0.6 >> rho_context=0.15: action-confirmed self-model relaxes ~4x slower than evidence moves it (self-model slower than momentary need); NOT an arbitrary constant."
+}

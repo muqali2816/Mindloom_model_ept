@@ -21,18 +21,19 @@ def _load(name,path):
     with contextlib.redirect_stdout(io.StringIO()): sp.loader.exec_module(m); return m
 s3=_load("s3","stage3_full.py")
 s5b=_load("s5b","stage5b_families.py")     # exposes contrasts(fam)
-s5c=_load("s5c","stage5c_hysteresis.py")   # exposes run_ramp(fam), loop_area
+s5c=_load("s5c","stage5c_v2_hysteresis.py")   # v2: validated hysteresis (not ratchet); run_ramp_EPT/INTERO, loop_area
 rng=np.random.default_rng(20260721)
 FAMS=["EPT_RC","BLOCKING","REGULATION_ONLY","INTEROCEPTIVE","FREQ_ONLY"]
 N, SD = 200, 0.05
 
 # ---- family templates: 5 adult contrasts (Stage 5b) + hysteresis (Stage 5c) ----
 def hysteresis_of(fam):
-    # only EPT has self-model spiral; ablations lacking Q(self) dynamics give ~0
+    # v2 validated feature (relaxation dynamics, C7-passing). Only EPT has the self-model
+    # relaxation loop; families lacking Q(self) dynamics give ~0.
     if fam=="EPT_RC":
-        up,dn=s5c.run_ramp("EPT"); return s5c.loop_area(up,dn)
+        needs,up,dn,_,_=s5c.run_ramp_EPT(); return s5c.loop_area(needs,up,dn)
     if fam=="INTEROCEPTIVE":
-        up,dn=s5c.run_ramp("INTERO"); return s5c.loop_area(up,dn)
+        needs,up,dn=s5c.run_ramp_INTERO(); return s5c.loop_area(needs,up,dn)
     return 0.0   # BLOCKING/REGULATION_ONLY/FREQ_ONLY: no self-model state → no loop
 templ={f: np.append(s5b.contrasts(f), hysteresis_of(f)) for f in FAMS}   # 6-dim
 labels6=["c_rep","c_reg","c_world","c_src","c_micro","hysteresis"]

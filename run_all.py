@@ -21,8 +21,8 @@ STAGES=[
  ("3  9-policy + staged opening",     "stage3_full.py",          "PASS"),
  ("4  developmental population",      "stage4_developmental.py", "PASS"),
  ("5b recovery families (boundary)",  "stage5b_families.py",     "FAIL"),
- ("5c hysteresis discriminator",      "stage5c_hysteresis.py",   "PASS"),
- ("6  family/OOD battery",            "stage6_battery.py",       "MIXED"),
+ ("5c hysteresis discriminator (v2)", "stage5c_v2_hysteresis.py","PASS"),
+ ("6  family/OOD battery",            "stage6_battery.py",       "FAIL"),
  ("6b operator recovery",             "stage6b_operator.py",     "FAIL"),
  ("7  regression suite N14",          "stage7_regression.py",    "PASS"),
  ("port v0.3b structural gates",      "port_v03b_reimpl.py",     "STRUCT"),
@@ -38,19 +38,26 @@ FROZEN_SHA={
  "stage5_families.py": "b5a3bc9f4dc455dc4576871d9a2763515a12aa03fd1548bb79442e65afcd0e0d",
  "stage5b_families.py": "9cfb761bc51b6912fd664cdea9dba60617d438ac92cae802860b0b79b8d167f4",
  "stage5c_hysteresis.py": "8318f554e210b55a4fb65839cedb1eaa97e018d584f9660b43472574c4730b3a",
- "stage6_battery.py": "107d8fe0246bf67a29cb4e0c564eb54641f9ad51db6a4f6f4cb0a372f16331d7",
+ "stage5c_v2_hysteresis.py": "627813966850e1cac1261ceb7e86565c03f1712726d10f69ff138fafb7acfd56",
+ "stage6_battery.py": "4aada79db38d2201c9ae321ea45a7d3b2d743cbc0f48addb7fd3cc03d3e4647b",
  "stage6b_operator.py": "69401840e29faf5c1840b5342452e3039278614b6da71c1fd4780f7a6590fef8",
  "stage7_regression.py": "1c962832a96690740d52ad80bb3ab2661fbd9c7d8ae8fd7c2c1f4f9f2bf38521",
  "port_v03b_reimpl.py": "e644b902acd997f3ff845bb8879963fc9efad4b794f7a4d852e5363312a09e42"
 }
 
 def verify():
+    # Check EVERY file in the frozen manifest (not just the STAGES subset), fail-closed.
     ok=True
-    for _,fn,_ in STAGES:
-        h=hashlib.sha256(open(os.path.join(SIM,fn),"rb").read()).hexdigest()
-        match = h==FROZEN_SHA.get(fn)
+    for fn in sorted(FROZEN_SHA):
+        p=os.path.join(SIM,fn)
+        if not os.path.exists(p):
+            ok=False; print(f"  MISSING  {fn}"); continue
+        h=hashlib.sha256(open(p,"rb").read()).hexdigest()
+        match = h==FROZEN_SHA[fn]
         ok &= match
-        print(f"  {'OK ' if match else 'MISMATCH'} {fn}  {h[:16]}")
+        tag = "OK " if match else "MISMATCH"
+        note = "" if fn in {s[1] for s in STAGES} else "  (superseded/retained — provenance)"
+        print(f"  {tag} {fn}  {h[:16]}{note}")
     print("ALL FROZEN SHA VERIFIED" if ok else "!! SHA MISMATCH — code modified")
     return ok
 
