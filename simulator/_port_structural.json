@@ -1,0 +1,17 @@
+{
+  "G00": {
+    "metric": 6.661338147750939e-16,
+    "frozen": 1.665e-15,
+    "kind": "normalization ~0"
+  },
+  "G08": {
+    "metric": 0.0,
+    "frozen": 2.22e-16,
+    "kind": "min entropy gain >=0 (no certainty from missingness)"
+  },
+  "G14": {
+    "metric": 0.011852448411377337,
+    "frozen": 5.55e-17,
+    "kind": "target-specificity under symmetric precision \u2014 spec-underdetermined, behavioral-pending"
+  }
+}

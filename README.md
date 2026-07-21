@@ -2,7 +2,45 @@
 
 Reference implementation and staged crash-test for the EPT-RC v0.4 model
 (Endogenous Protective Theory — Recovery Core, policy-space accessibility layer).
-This code reproduces every simulation result reported in the paper.
+This code reproduces every simulation result reported in the paper
+*"When defense cannot be told apart, and when it can: a computable model of protective
+avoidance and its recovery hysteresis."*
+
+## The model in one paragraph
+
+EPT-RC formalizes **psychological defense** (of the attachment/closeness kind) as a
+*computable, endogenously chosen decision* rather than a redescriptive label. An agent in a
+factored 108-state POMDP protects a costly-to-revise **self-node** by keeping the seeking
+policies out of its **accessible policy space**. Accessibility is the model's contribution:
+each policy π carries a representability weight **M(π)**, derived from the agent's self-model
+`Q(self)` via `Compat(π, Q(self)) = − D_JS[ selfimplied(π) ‖ Q(self) ]` (Jensen–Shannon, bounded,
+so M has a finite floor and never hard-zeros). The horizon term of expected free energy is
+**gated** by an assembled-safety scalar `A_safe = noisyAND(Â_safe, D_self, R_SEEK, T_answer)`,
+so distance only "opens" a seeking policy once the route is assembled — otherwise the agent
+stays myopic and defense collapses the horizon (Bowlby's defensive exclusion, made mechanical).
+A staged **MICRO_REQUEST → ASK → SEEK** opening bridges the gap, but is *representability-locked*:
+it opens only when self-evidence updates `Q(self)`, not by regulation or belief alone.
+
+## The central finding
+
+The model's novelty claim is tested by **discriminability**, not internal consistency. Its
+nearest theoretical neighbor — Lin (2025), *"Attachment: a predictive coding approach"*
+(arXiv:2505.05476) — derives the same avoidant pattern from an **interoceptive deficit**, a
+mechanism-twin. We show, honestly:
+
+- **Negative result (Stage 5b):** a single-step adult intervention battery **cannot** separate
+  EPT-RC from interoceptive deficit — both give sign vector `[c_rep +, c_reg 0, c_world 0,
+  c_src 0, c_micro +]` and near-identical magnitudes. This aliasing is *predicted* by Lin's
+  common-habituation root.
+- **Positive result (Stage 5c):** the two are separated **in time, not in the moment**, by a
+  **recovery hysteresis loop** — EPT-RC forms a loop (area +0.79) because `Q(self)` shifts via
+  self-evidence and does not revert without disconfirming evidence; an interoceptive deficit has
+  no protected self-node, so its loop area is 0.00. The mechanism is verified by a
+  disconfirming-evidence sweep (loop shrinks monotonically and crosses zero — not a hardcoded
+  ratchet).
+
+So the refined thesis — *defense is distinguishable over time, not at a moment* — is stronger
+than the original because it survived its own attempted refutation.
 
 ## What this is
 
@@ -35,7 +73,7 @@ writes `results/run_all_summary.json`.
 | 4  | `stage4_developmental.py` | **PASS**  | Four rearing environments produce distinct M-maps (not just action frequencies). |
 | 5b | `stage5b_families.py`     | **FAIL (boundary)** | The adult 5-manipulation battery does NOT separate EPT-RC from interoceptive-deficit (Lin 2025's 9th family). A predicted theoretical hole materializing. |
 | 5c | `stage5c_hysteresis.py`   | **PASS**  | Recovery-trajectory **hysteresis** separates the two families where the adult battery cannot. Mechanistic control = disconfirming-evidence sweep: loop area falls monotonically (+0.79 → −1.02) and crosses zero, proving the loop is the forward-only-evidence asymmetry of a safe env, not a hardcoded ratchet. (The earlier instant-revert control was rejected — it manufactured a floor artifact; see Methods.) |
-| 6  | `stage6_battery.py`       | **FAIL (pre-registered conjunction; 2/3 subgates pass)** | The gate is N-FAM ∧ N-OP ∧ N-OOD. N-FAM PASS **only with the hysteresis feature** (0.65→0.85); N-OOD PASS (0.99); **N-OP operator recovery FAIL** (0.49) — the failing subgate. Reported as a boundary + clinical prediction (§18), not a clean pass. |
+| 6  | `stage6_battery.py`       | **FAIL (pre-registered conjunction; 2/3 subgates pass)** | The gate is N-FAM ∧ N-OP ∧ N-OOD. N-FAM PASS **only with the hysteresis feature** (0.65→0.85); N-OOD PASS (0.99); **N-OP operator recovery FAIL** (0.588 single-agent here; the load-bearing population run in `stage6b_operator.py` is worse, 0.487) — the failing subgate. Reported as a boundary + clinical prediction (§18), not a clean pass. |
 | 6b | `stage6b_operator.py`     | **FAIL (boundary)** | Operator recovery collapses (0.49 population): the accessibility gate compresses 4/5 interventions into one scalar. v0.3b operator-identifiability is not inherited — reported as boundary AND clinical prediction. |
 | 7  | `stage7_regression.py`    | **PASS (subset)** | Regression of the v0.4-implemented behaviors: the v0.3b G06 failure is fixed; regulation/anti-saturation/emergence preserved. 12 behavioral gates marked pending (see below). |
 | port | `port_v03b_reimpl.py`   | **STRUCTURAL** | Clean-room 108-state POMDP reimplementation (§1). Structural invariants converge (G00 normalization, G08 missingness, G04 conflict-gate). G14 (symmetric-precision target-specificity) is **spec-underdetermined and reclassified behavioral-pending** — it diverges (0.012 vs frozen ~0) and is NOT claimed as a converged structural gate. |
@@ -70,6 +108,26 @@ by the spec; it diverges and is reported, not forced). The 12 behavioral gates (
 G12, …) are NOT reproduced: their frozen values depend on
 constants the spec fixes only qualitatively, and reproducing them by tuning to the CSV would be
 the exact malpractice this project refuses. They remain **pending the original v0.3b source**.
+
+## Pre-registered constants (frozen before any run, derived from invariants)
+
+Every constant is fixed in a stage-script header before the run and traces to a model
+invariant — none was tuned to move a gate across threshold.
+
+| Constant | Value | Origin |
+|----------|-------|--------|
+| β (self-state softmax) | 2.0 | §22.8, range [1.5, 3.0] |
+| κ_M (representability readout) | 5.468 | `= −ln(0.05) / max D_JS`, so worst policy reaches the §17 floor |
+| γ (policy precision) | 4.0 | inherited from v0.3b |
+| λ_leak, ε_floor (noisyAND) | 0.05, 0.05 | §3, keep A_safe off hard 0/1 |
+| Compat metric | −D_JS | fix P1 — D_KL diverges (M(SEEK)→0) under a concentrated self-model; D_JS is bounded |
+| self-state prototypes | independent (0,0) / dependent (1,1) / burdensome (0.9,−1) | §22.3 |
+| seed | 20260721 | all stochastic stages |
+
+A **honesty layer** is shipped, not just described: a mis-specified Stage-5c control (instant
+Q(self) revert) was caught manufacturing a floor artifact and replaced by the disconfirming-
+evidence sweep; gates N20/N21 that were derived from observed trajectories are labeled
+*post-hoc / exploratory*, not pre-registered. See the paper's Methods and `PROVENANCE.json`.
 
 ## Layout
 
